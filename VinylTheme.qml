@@ -85,6 +85,10 @@ Item {
           anchors.fill: parent
           radius: width / 2
           visible: false
+          // MultiEffect samples maskSource as a texture; without its own
+          // layer the hidden Rectangle provides no texture and the art is
+          // masked out entirely.
+          layer.enabled: true
         }
 
         Rectangle {
@@ -161,15 +165,22 @@ Item {
       }
     }
 
-    Controls {
+    Loader {
+      id: controlsLoader
       anchors.horizontalCenter: parent.horizontalCenter
-      shown: hoverArea.containsMouse
-      playing: root.playing
-      canNext: root.canNext
-      canPrev: root.canPrev
-      onPlayPauseRequested: root.playPauseRequested()
-      onNextRequested: root.nextRequested()
-      onPreviousRequested: root.previousRequested()
+      source: Qt.resolvedUrl("Controls.qml")
     }
+  }
+
+  Binding { target: controlsLoader.item; property: "shown"; value: hoverArea.containsMouse; when: controlsLoader.status === Loader.Ready }
+  Binding { target: controlsLoader.item; property: "playing"; value: root.playing; when: controlsLoader.status === Loader.Ready }
+  Binding { target: controlsLoader.item; property: "canNext"; value: root.canNext; when: controlsLoader.status === Loader.Ready }
+  Binding { target: controlsLoader.item; property: "canPrev"; value: root.canPrev; when: controlsLoader.status === Loader.Ready }
+
+  Connections {
+    target: controlsLoader.item
+    function onPlayPauseRequested() { root.playPauseRequested() }
+    function onNextRequested() { root.nextRequested() }
+    function onPreviousRequested() { root.previousRequested() }
   }
 }
