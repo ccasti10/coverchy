@@ -27,12 +27,25 @@ function parseConfig(rawText) {
   return cfg
 }
 
+// Quickshell hands us QML sequence wrappers (e.g. Quickshell.screens,
+// Mpris.players.values), for which Array.isArray() is false. Accept any
+// array-like object instead of only real Arrays.
+function toList(value) {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === "object" && typeof value.length === "number") {
+    const out = []
+    for (let i = 0; i < value.length; i++) out.push(value[i])
+    return out
+  }
+  return []
+}
+
 function hasMetadata(player) {
   return !!(player && (player.trackTitle || player.trackArtist))
 }
 
 function selectActivePlayer(players) {
-  const list = Array.isArray(players) ? players : []
+  const list = toList(players)
   let playing = null
   let idle = null
   for (let i = 0; i < list.length; i++) {
@@ -52,7 +65,7 @@ function sanitizeArtUrl(url) {
 }
 
 function pickScreen(screens, monitorName) {
-  const list = Array.isArray(screens) ? screens : []
+  const list = toList(screens)
   if (monitorName) {
     for (let i = 0; i < list.length; i++) {
       if (list[i] && list[i].name === monitorName) return list[i]

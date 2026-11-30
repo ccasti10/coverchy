@@ -114,4 +114,15 @@ run("pickScreen returns null when there are no screens", () => {
   assert.strictEqual(Model.pickScreen(undefined, ""), null)
 })
 
+run("list inputs accept array-likes (QML sequence wrappers are not real Arrays)", () => {
+  const screens = { length: 2, 0: { name: "eDP-1" }, 1: { name: "DP-2" } }
+  assert.strictEqual(Model.pickScreen(screens, "DP-2"), screens[1])
+  assert.strictEqual(Model.pickScreen(screens, ""), screens[0])
+  const playing = { trackTitle: "A", isPlaying: true }
+  const players = { length: 2, 0: { trackTitle: "B", isPlaying: false }, 1: playing }
+  assert.strictEqual(Model.selectActivePlayer(players), playing)
+  assert.strictEqual(Model.selectActivePlayer({}), null)
+  assert.strictEqual(Model.pickScreen("abc", ""), null)
+})
+
 console.log("All MprisPlayerModel tests passed")
