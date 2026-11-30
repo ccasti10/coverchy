@@ -25,6 +25,11 @@ Item {
   readonly property color discColor: "#1c1510"
   readonly property color inkColor: "#f5ead6"
 
+  // The visible content (disc + text + controls row). Coverchy.qml uses it
+  // as the window's input mask, so the transparent padding around it is
+  // click-through.
+  readonly property Item inputItem: content
+
   implicitWidth: discSize + 48
   implicitHeight: discSize + 96
 
@@ -44,6 +49,7 @@ Item {
   }
 
   Column {
+    id: content
     anchors.centerIn: parent
     spacing: 10
 

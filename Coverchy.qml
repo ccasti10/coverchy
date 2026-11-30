@@ -140,6 +140,14 @@ Item {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
+    // Input only lands on the theme's visible content; the transparent
+    // padding around it passes clicks and scroll to whatever is underneath.
+    // (themeLoader.item itself is stretched to the whole window by the
+    // Loader's anchors.fill, so it would not narrow anything.)
+    mask: Region {
+      item: themeLoader.status === Loader.Ready && themeLoader.item.inputItem ? themeLoader.item.inputItem : null
+    }
+
     Loader {
       id: themeLoader
       anchors.fill: parent

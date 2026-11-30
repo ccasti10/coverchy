@@ -14,6 +14,17 @@ Edit `settings.json` in this folder (changes apply live):
 - `monitor`: a screen name (e.g. `"DP-2"`, from `hyprctl monitors`), or `""` for the first screen.
 - `size`: the disc diameter in pixels (100-400).
 
+### Clicks in overlay mode
+
+In `overlay` mode the widget takes clicks and scroll over its own content
+(the disc, the title/artist and the controls row, which stays clickable
+even while the controls are faded out so that hovering can reveal them).
+The transparent space beside the disc lets clicks through to the window
+underneath. The widget is visible most of the time, because a *paused*
+player with track info (a paused browser tab, a paused Spotify) still
+counts as media. So if you want a corner that never gets in the way, put
+the widget somewhere you don't click, or use `"layer": "background"`.
+
 ## Themes
 
 Only one theme exists today: **Vinilo** (`VinylTheme.qml`), a spinning
