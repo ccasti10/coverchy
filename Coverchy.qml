@@ -52,7 +52,40 @@ Item {
   }
 
   readonly property var players: Mpris.players ? Mpris.players.values : []
-  readonly property var activePlayer: MprisPlayerModel.selectActivePlayer(root.players)
+  // Sticky selection: once a player is shown, keep it (even while paused) as
+  // long as it still has metadata, so pausing from the widget and pressing
+  // play again resumes the same player instead of jumping to another paused
+  // one. A different player only takes over when it is actually playing and
+  // the remembered one is not, or when the remembered one disappears.
+  property string stickyKey: ""
+
+  function playerKey(p) {
+    return p ? String(p.dbusName || "") : ""
+  }
+
+  readonly property var stickyPlayer: {
+    if (!root.stickyKey) return null
+    var list = root.players
+    for (var i = 0; i < list.length; i++) {
+      if (root.playerKey(list[i]) === root.stickyKey && MprisPlayerModel.hasMetadata(list[i])) return list[i]
+    }
+    return null
+  }
+
+  readonly property var activePlayer: {
+    var sticky = root.stickyPlayer
+    var generic = MprisPlayerModel.selectActivePlayer(root.players)
+    if (sticky && (sticky.isPlaying || !(generic && generic.isPlaying))) return sticky
+    return generic
+  }
+
+  // Deferred: writing stickyKey synchronously from this handler re-enters the
+  // activePlayer binding and Qt reports a binding loop.
+  function rememberActivePlayer() {
+    var key = root.playerKey(root.activePlayer)
+    if (key && key !== root.stickyKey) root.stickyKey = key
+  }
+  onActivePlayerChanged: Qt.callLater(root.rememberActivePlayer)
   readonly property bool hasMedia: MprisPlayerModel.hasMetadata(root.activePlayer)
   readonly property string title: root.activePlayer ? (root.activePlayer.trackTitle || "") : ""
   readonly property string artist: root.activePlayer ? (root.activePlayer.trackArtist || "") : ""
