@@ -1,0 +1,117 @@
+// test/mpris-player-model.test.js
+const assert = require("assert")
+const Model = require("../MprisPlayerModel.js")
+
+function run(name, fn) {
+  fn()
+  console.log("ok - " + name)
+}
+
+run("defaultConfig returns the expected shape", () => {
+  const cfg = Model.defaultConfig()
+  assert.deepStrictEqual(cfg, {
+    layer: "overlay",
+    corner: "bottom-right",
+    margin: 24,
+    monitor: "",
+    size: 200
+  })
+})
+
+run("parseConfig falls back to defaults on invalid JSON", () => {
+  const cfg = Model.parseConfig("{not json")
+  assert.deepStrictEqual(cfg, Model.defaultConfig())
+})
+
+run("parseConfig falls back to defaults on empty input", () => {
+  assert.deepStrictEqual(Model.parseConfig(""), Model.defaultConfig())
+  assert.deepStrictEqual(Model.parseConfig(undefined), Model.defaultConfig())
+})
+
+run("parseConfig accepts valid overrides", () => {
+  const cfg = Model.parseConfig(JSON.stringify({
+    layer: "background",
+    corner: "top-left",
+    margin: 40,
+    monitor: "DP-2",
+    size: 260
+  }))
+  assert.strictEqual(cfg.layer, "background")
+  assert.strictEqual(cfg.corner, "top-left")
+  assert.strictEqual(cfg.margin, 40)
+  assert.strictEqual(cfg.monitor, "DP-2")
+  assert.strictEqual(cfg.size, 260)
+})
+
+run("parseConfig rejects an invalid layer and keeps the default", () => {
+  const cfg = Model.parseConfig(JSON.stringify({ layer: "sideways" }))
+  assert.strictEqual(cfg.layer, "overlay")
+})
+
+run("parseConfig rejects an invalid corner and keeps the default", () => {
+  const cfg = Model.parseConfig(JSON.stringify({ corner: "middle" }))
+  assert.strictEqual(cfg.corner, "bottom-right")
+})
+
+run("parseConfig clamps size to the 100-400 range by ignoring out-of-range values", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 50 })).size, 200)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 9999 })).size, 200)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 300 })).size, 300)
+})
+
+run("hasMetadata is true only when title or artist is present", () => {
+  assert.strictEqual(Model.hasMetadata(null), false)
+  assert.strictEqual(Model.hasMetadata({}), false)
+  assert.strictEqual(Model.hasMetadata({ trackTitle: "" }), false)
+  assert.strictEqual(Model.hasMetadata({ trackTitle: "Song" }), true)
+  assert.strictEqual(Model.hasMetadata({ trackArtist: "Band" }), true)
+})
+
+run("selectActivePlayer prefers a playing player with metadata", () => {
+  const paused = { trackTitle: "Paused song", isPlaying: false }
+  const playing = { trackTitle: "Playing song", isPlaying: true }
+  assert.strictEqual(Model.selectActivePlayer([paused, playing]), playing)
+})
+
+run("selectActivePlayer falls back to an idle player with metadata", () => {
+  const paused = { trackTitle: "Paused song", isPlaying: false }
+  assert.strictEqual(Model.selectActivePlayer([paused]), paused)
+})
+
+run("selectActivePlayer ignores players without metadata", () => {
+  const empty = { isPlaying: true }
+  const withMeta = { trackTitle: "Has title", isPlaying: false }
+  assert.strictEqual(Model.selectActivePlayer([empty, withMeta]), withMeta)
+})
+
+run("selectActivePlayer returns null for an empty or missing list", () => {
+  assert.strictEqual(Model.selectActivePlayer([]), null)
+  assert.strictEqual(Model.selectActivePlayer(undefined), null)
+})
+
+run("sanitizeArtUrl accepts file:// and https://", () => {
+  assert.strictEqual(Model.sanitizeArtUrl("file:///tmp/cover.png"), "file:///tmp/cover.png")
+  assert.strictEqual(Model.sanitizeArtUrl("https://example.com/cover.jpg"), "https://example.com/cover.jpg")
+})
+
+run("sanitizeArtUrl rejects other schemes, empty, and overly long values", () => {
+  assert.strictEqual(Model.sanitizeArtUrl("http://example.com/cover.jpg"), "")
+  assert.strictEqual(Model.sanitizeArtUrl("data:image/png;base64,AAAA"), "")
+  assert.strictEqual(Model.sanitizeArtUrl(""), "")
+  assert.strictEqual(Model.sanitizeArtUrl(undefined), "")
+  assert.strictEqual(Model.sanitizeArtUrl("https://" + "a".repeat(2048)), "")
+})
+
+run("pickScreen matches by name and falls back to the first screen", () => {
+  const screens = [{ name: "eDP-1" }, { name: "DP-2" }]
+  assert.strictEqual(Model.pickScreen(screens, "DP-2"), screens[1])
+  assert.strictEqual(Model.pickScreen(screens, "nonexistent"), screens[0])
+  assert.strictEqual(Model.pickScreen(screens, ""), screens[0])
+})
+
+run("pickScreen returns null when there are no screens", () => {
+  assert.strictEqual(Model.pickScreen([], ""), null)
+  assert.strictEqual(Model.pickScreen(undefined, ""), null)
+})
+
+console.log("All MprisPlayerModel tests passed")
