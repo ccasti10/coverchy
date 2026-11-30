@@ -1,0 +1,132 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Services.Mpris
+import "MprisPlayerModel.js" as MprisPlayerModel
+
+Item {
+  id: root
+  property var shell: null
+
+  readonly property string home: Quickshell.env("HOME")
+  readonly property string configPath: root.home + "/.config/omarchy/plugins/io.github.cnicolas.coverchy/settings.json"
+
+  property var config: MprisPlayerModel.defaultConfig()
+
+  // The layer-shell layer only takes effect reliably when the surface is
+  // created with it: a layer change landing right after the surface maps is
+  // dropped (observed: WlrLayershell.layer reads Background while Hyprland
+  // keeps the surface on the top layer). So the panel stays hidden until the
+  // settings file has been read, and a later layer change hides the panel
+  // for one beat so the surface is re-created on the new layer.
+  property bool configReady: false
+  property string appliedLayer: ""
+
+  function applyConfig(cfg) {
+    var layerChanged = root.configReady && cfg.layer !== root.appliedLayer
+    root.config = cfg
+    root.appliedLayer = cfg.layer
+    if (layerChanged) {
+      root.configReady = false
+      layerRebuild.restart()
+    } else {
+      root.configReady = true
+    }
+  }
+
+  Timer {
+    id: layerRebuild
+    interval: 100
+    onTriggered: root.configReady = true
+  }
+
+  FileView {
+    id: settingsFile
+    path: root.configPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.applyConfig(MprisPlayerModel.parseConfig(text()))
+    onLoadFailed: root.applyConfig(MprisPlayerModel.defaultConfig())
+    onFileChanged: reload()
+  }
+
+  readonly property var players: Mpris.players ? Mpris.players.values : []
+  readonly property var activePlayer: MprisPlayerModel.selectActivePlayer(root.players)
+  readonly property bool hasMedia: MprisPlayerModel.hasMetadata(root.activePlayer)
+  readonly property string title: root.activePlayer ? (root.activePlayer.trackTitle || "") : ""
+  readonly property string artist: root.activePlayer ? (root.activePlayer.trackArtist || "") : ""
+  readonly property string album: root.activePlayer ? (root.activePlayer.trackAlbum || "") : ""
+  readonly property string artUrl: MprisPlayerModel.sanitizeArtUrl(root.activePlayer ? root.activePlayer.trackArtUrl : "")
+  readonly property bool playing: root.activePlayer ? !!root.activePlayer.isPlaying : false
+  readonly property bool canNext: root.activePlayer !== null && !!root.activePlayer.canGoNext
+  readonly property bool canPrev: root.activePlayer !== null && !!root.activePlayer.canGoPrevious
+
+  readonly property var targetScreen: MprisPlayerModel.pickScreen(Quickshell.screens, root.config.monitor)
+  readonly property bool anchorTop: root.config.corner.indexOf("top") !== -1
+  readonly property bool anchorBottom: root.config.corner.indexOf("bottom") !== -1
+  readonly property bool anchorLeft: root.config.corner.indexOf("left") !== -1
+  readonly property bool anchorRight: root.config.corner.indexOf("right") !== -1
+
+  function togglePlaying() {
+    var p = root.activePlayer
+    if (!p) return
+    if (p.canTogglePlaying) p.togglePlaying()
+    else if (p.isPlaying && p.canPause) p.pause()
+    else if (!p.isPlaying && p.canPlay) p.play()
+  }
+
+  function nextTrack() {
+    if (root.activePlayer && root.activePlayer.canGoNext) root.activePlayer.next()
+  }
+
+  function previousTrack() {
+    if (root.activePlayer && root.activePlayer.canGoPrevious) root.activePlayer.previous()
+  }
+
+  PanelWindow {
+    id: panel
+    screen: root.targetScreen
+    visible: root.configReady && root.hasMedia && root.targetScreen !== null
+    color: "transparent"
+    implicitWidth: root.config.size + 48
+    implicitHeight: root.config.size + 100
+
+    anchors.top: root.anchorTop
+    anchors.bottom: root.anchorBottom
+    anchors.left: root.anchorLeft
+    anchors.right: root.anchorRight
+
+    margins.top: root.anchorTop ? root.config.margin : 0
+    margins.bottom: root.anchorBottom ? root.config.margin : 0
+    margins.left: root.anchorLeft ? root.config.margin : 0
+    margins.right: root.anchorRight ? root.config.margin : 0
+
+    WlrLayershell.namespace: "coverchy"
+    WlrLayershell.layer: root.config.layer === "background" ? WlrLayer.Background : WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+
+    Loader {
+      id: themeLoader
+      anchors.fill: parent
+      source: Qt.resolvedUrl("VinylTheme.qml")
+    }
+
+    Binding { target: themeLoader.item; property: "title"; value: root.title; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "artist"; value: root.artist; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "album"; value: root.album; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "artUrl"; value: root.artUrl; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "playing"; value: root.playing; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "canNext"; value: root.canNext; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "canPrev"; value: root.canPrev; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "discSize"; value: root.config.size; when: themeLoader.status === Loader.Ready }
+
+    Connections {
+      target: themeLoader.item
+      function onPlayPauseRequested() { root.togglePlaying() }
+      function onNextRequested() { root.nextTrack() }
+      function onPreviousRequested() { root.previousTrack() }
+    }
+  }
+}
