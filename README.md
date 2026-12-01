@@ -97,6 +97,7 @@ Right-click the widget and press **Informar issue**, then paste the result into 
 
 ## Development
 
+Ideas and fixes are welcome: see `CONTRIBUTING.md` (open an issue, or fork and send a pull request).
 `CLAUDE.md` documents the architecture, the theme contract and the gotchas;
 `CONTRIBUTING.md` explains how to contribute. Tests:
 

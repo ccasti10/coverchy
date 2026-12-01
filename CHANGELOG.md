@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+First public release. Everything from the development versions below, plus:
+
+- Published on GitHub with README, screenshots, license, issue templates and CI.
+- Plugin id is now `io.github.ccasti10.coverchy`.
+- `settings.json` is no longer versioned (see `settings.example.json`); the plugin works without it.
+
 ## 0.2.0
 
 - Themes: `vinyl` (square sleeve with the record peeking out of the right),
