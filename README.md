@@ -46,8 +46,8 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
 omarchy plugin add https://github.com/ccasti10/coverchy.git --enable
 ```
 
-Update later with `omarchy plugin update io.github.cnicolas.coverchy`. To remove it,
-`omarchy plugin remove io.github.cnicolas.coverchy`.
+Update later with `omarchy plugin update io.github.ccasti10.coverchy`. To remove it,
+`omarchy plugin remove io.github.ccasti10.coverchy`.
 
 > The interface is in Spanish.
 

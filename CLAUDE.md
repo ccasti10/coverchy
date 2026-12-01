@@ -1,6 +1,6 @@
 # Coverchy: context for fixing issues
 
-Coverchy (`io.github.cnicolas.coverchy`) is an Omarchy / Quickshell **service plugin**: a
+Coverchy (`io.github.ccasti10.coverchy`) is an Omarchy / Quickshell **service plugin**: a
 persistent desktop widget (its own Wayland layer-shell window) that shows the
 current MPRIS track's cover art with media controls. It is inspired by the
 macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
