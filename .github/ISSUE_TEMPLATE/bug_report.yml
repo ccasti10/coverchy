@@ -32,7 +32,7 @@ body:
     attributes:
       label: Diagnostics
       description: |
-        Paste the output of `tools/diagnose.sh` (or use "Copiar diagnóstico" in the
+        Paste the output of `tools/diagnose.sh` (or use "Informar issue" in the
         settings card, then paste). It has no track titles or personal data.
     validations:
       required: true

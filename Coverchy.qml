@@ -43,7 +43,7 @@ Item {
 
   property bool settingsOpen: false
 
-  // "Copiar diagnóstico": runs tools/diagnose.sh and puts the report on the
+  // "Informar issue": runs tools/diagnose.sh and puts the report on the
   // clipboard, ready to paste into a GitHub issue.
   readonly property string diagnoseScript: root.home + "/.config/omarchy/plugins/io.github.cnicolas.coverchy/tools/diagnose.sh"
   property bool diagnosticsCopied: false
