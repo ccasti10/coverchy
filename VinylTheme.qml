@@ -13,6 +13,9 @@ Item {
   property string album: ""
   property string artUrl: ""
   property bool playing: false
+  property real position: 0
+  property real length: 0
+  property bool canSeek: false
   property bool canNext: false
   property bool canPrev: false
   property int discSize: 200
@@ -21,6 +24,7 @@ Item {
   signal nextRequested()
   signal previousRequested()
   signal settingsRequested()
+  signal seekRequested(real seconds)
 
   readonly property bool hasArt: root.artUrl !== ""
   // Classic pressing palette: solid matte-black vinyl, a large cream label,
@@ -53,7 +57,14 @@ Item {
   readonly property real stageWidth: discSize * 1.56
 
   implicitWidth: stageWidth + 48
-  implicitHeight: discSize + 96
+  implicitHeight: discSize + 132
+
+  function formatTime(secs) {
+    var t = Math.max(0, Math.floor(secs || 0))
+    var m = Math.floor(t / 60)
+    var r = t % 60
+    return m + ":" + (r < 10 ? "0" : "") + r
+  }
 
   property real spinAngle: 0
   Timer {
@@ -256,6 +267,89 @@ Item {
         elide: Text.ElideRight
         maximumLineCount: 1
         visible: root.artist !== ""
+      }
+    }
+
+    Item {
+      id: progress
+      width: root.stageWidth
+      height: 22
+      visible: root.length > 0
+      readonly property real fraction: root.length > 0 ? Math.min(1, Math.max(0, root.position / root.length)) : 0
+      property bool dragging: false
+      property real dragFraction: 0
+      readonly property real shown: dragging ? dragFraction : fraction
+
+      Text {
+        textFormat: Text.PlainText
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.formatTime(progress.shown * root.length)
+        color: root.inkColor
+        opacity: 0.7
+        font.pixelSize: Style.font.caption
+      }
+
+      Text {
+        textFormat: Text.PlainText
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.formatTime(root.length)
+        color: root.inkColor
+        opacity: 0.7
+        font.pixelSize: Style.font.caption
+      }
+
+      Item {
+        id: track
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 38
+        anchors.rightMargin: 38
+        anchors.verticalCenter: parent.verticalCenter
+        height: 16
+
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width
+          height: 4
+          radius: 2
+          color: Qt.alpha(root.inkColor, 0.22)
+        }
+
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width * progress.shown
+          height: 4
+          radius: 2
+          color: root.inkColor
+        }
+
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          x: parent.width * progress.shown - width / 2
+          width: 10
+          height: 10
+          radius: 5
+          color: root.inkColor
+          visible: root.canSeek && (barArea.containsMouse || progress.dragging)
+        }
+
+        MouseArea {
+          id: barArea
+          anchors.fill: parent
+          hoverEnabled: true
+          enabled: root.canSeek
+          cursorShape: root.canSeek ? Qt.PointingHandCursor : Qt.ArrowCursor
+          function fractionAt(x) { return Math.min(1, Math.max(0, x / width)) }
+          onPressed: (mouse) => { progress.dragging = true; progress.dragFraction = fractionAt(mouse.x) }
+          onPositionChanged: (mouse) => { if (progress.dragging) progress.dragFraction = fractionAt(mouse.x) }
+          onReleased: {
+            progress.dragging = false
+            root.seekRequested(progress.dragFraction * root.length)
+          }
+          onCanceled: progress.dragging = false
+        }
       }
     }
 

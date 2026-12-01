@@ -113,6 +113,23 @@ Item {
   readonly property string album: root.activePlayer ? (root.activePlayer.trackAlbum || "") : ""
   readonly property string artUrl: MprisPlayerModel.sanitizeArtUrl(root.activePlayer ? root.activePlayer.trackArtUrl : "")
   readonly property bool playing: root.activePlayer ? !!root.activePlayer.isPlaying : false
+  // MPRIS position is not pushed by D-Bus; poll it while playing.
+  readonly property real position: root.activePlayer && root.activePlayer.positionSupported ? root.activePlayer.position : 0
+  readonly property real length: root.activePlayer && root.activePlayer.lengthSupported ? root.activePlayer.length : 0
+  readonly property bool canSeek: root.activePlayer !== null && !!root.activePlayer.canSeek && root.activePlayer.positionSupported
+
+  Timer {
+    interval: 500
+    repeat: true
+    running: root.playing && panel.visible
+    onTriggered: { if (root.activePlayer) root.activePlayer.positionChanged() }
+  }
+
+  function seekTo(seconds) {
+    var p = root.activePlayer
+    if (p && p.canSeek && p.positionSupported) p.position = seconds
+  }
+
   readonly property bool canNext: root.activePlayer !== null && !!root.activePlayer.canGoNext
   readonly property bool canPrev: root.activePlayer !== null && !!root.activePlayer.canGoPrevious
 
@@ -144,7 +161,7 @@ Item {
     visible: root.configReady && root.hasMedia && root.targetScreen !== null
     color: "transparent"
     implicitWidth: root.config.size * 1.56 + 48
-    implicitHeight: root.config.size + 100
+    implicitHeight: root.config.size + 132
 
     anchors.top: root.anchorTop
     anchors.bottom: root.anchorBottom
@@ -180,6 +197,9 @@ Item {
     Binding { target: themeLoader.item; property: "album"; value: root.album; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "artUrl"; value: root.artUrl; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "playing"; value: root.playing; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "position"; value: root.position; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "length"; value: root.length; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "canSeek"; value: root.canSeek; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canNext"; value: root.canNext; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canPrev"; value: root.canPrev; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "discSize"; value: root.config.size; when: themeLoader.status === Loader.Ready }
@@ -189,6 +209,7 @@ Item {
       function onPlayPauseRequested() { root.togglePlaying() }
       function onNextRequested() { root.nextTrack() }
       function onPreviousRequested() { root.previousTrack() }
+      function onSeekRequested(seconds) { root.seekTo(seconds) }
       function onSettingsRequested() { root.settingsOpen = !root.settingsOpen }
     }
   }
@@ -237,8 +258,8 @@ Item {
     anchors.right: root.anchorRight
 
     // Sit next to the widget, on the side facing the screen's middle.
-    margins.top: root.anchorTop ? root.config.margin + root.config.size + 112 : 0
-    margins.bottom: root.anchorBottom ? root.config.margin + root.config.size + 112 : 0
+    margins.top: root.anchorTop ? root.config.margin + root.config.size + 144 : 0
+    margins.bottom: root.anchorBottom ? root.config.margin + root.config.size + 144 : 0
     margins.left: root.anchorLeft ? root.config.margin : 0
     margins.right: root.anchorRight ? root.config.margin : 0
 

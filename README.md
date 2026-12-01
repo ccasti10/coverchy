@@ -4,6 +4,10 @@ A desktop widget showing the current MPRIS track's cover art and playback
 controls, inspired by Sleeve (replay.software/sleeve). Unlike a bar widget,
 it lives permanently on the desktop in its own window.
 
+## Progress bar
+
+Under the title there is a progress bar with elapsed/total time. Click or drag on it to seek (when the player allows seeking). It is hidden for streams without a known length.
+
 ## Settings
 
 Right-click the widget to open a small settings card (size, corner, layer); it writes `settings.json` for you. You can also edit the file by hand:
