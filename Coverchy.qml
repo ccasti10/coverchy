@@ -193,6 +193,33 @@ Item {
     }
   }
 
+  // Invisible full-screen catcher behind the settings card: any click
+  // outside the card closes it. It sits on the Top layer, below the card
+  // (overlay) and, in overlay mode, below the widget itself, so a right
+  // click on the widget still toggles the card.
+  PanelWindow {
+    id: outsideCatcher
+    screen: root.targetScreen
+    visible: root.settingsOpen && root.targetScreen !== null
+    color: "transparent"
+
+    anchors.top: true
+    anchors.bottom: true
+    anchors.left: true
+    anchors.right: true
+
+    WlrLayershell.namespace: "coverchy-dismiss"
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+
+    MouseArea {
+      anchors.fill: parent
+      acceptedButtons: Qt.AllButtons
+      onPressed: root.settingsOpen = false
+    }
+  }
+
   // Separate window so the widget's own input mask and size stay untouched.
   // Always on the overlay layer: it has to be usable even when the widget
   // itself lives on the background layer.
