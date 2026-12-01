@@ -10,7 +10,7 @@ function defaultConfig() {
 const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 360 }
 
 const VALID_LAYERS = ["overlay", "background"]
-const VALID_THEMES = ["vinyl", "vinyl-up", "cover"]
+const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover"]
 const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 

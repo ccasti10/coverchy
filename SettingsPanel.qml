@@ -90,6 +90,7 @@ Item {
             model: [
               { value: "vinyl", label: "Vinilo lateral" },
               { value: "vinyl-up", label: "Vinilo arriba" },
+              { value: "vinyl-disc", label: "Vinyl" },
               { value: "cover", label: "Cover" }
             ]
             delegate: Chip {

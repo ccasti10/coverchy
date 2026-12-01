@@ -154,3 +154,7 @@ run("parseConfig accepts left/center/right textAlign and rejects others", () => 
 run("parseConfig accepts the cover theme", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "cover" })).theme, "cover")
 })
+
+run("parseConfig accepts the vinyl-disc theme", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "vinyl-disc" })).theme, "vinyl-disc")
+})

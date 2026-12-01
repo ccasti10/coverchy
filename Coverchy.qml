@@ -38,6 +38,7 @@ Item {
   // Settings card (right click on the widget). Values are written back to
   // settings.json; the file watcher above applies them live.
   readonly property string themeFile: root.config.theme === "vinyl-up" ? "VinylUpTheme.qml"
+    : root.config.theme === "vinyl-disc" ? "VinylDiscTheme.qml"
     : root.config.theme === "cover" ? "CoverTheme.qml" : "VinylTheme.qml"
 
   property bool settingsOpen: false
