@@ -22,15 +22,36 @@ Item {
   signal previousRequested()
 
   readonly property bool hasArt: root.artUrl !== ""
-  readonly property color discColor: "#1c1510"
+  // Classic pressing palette: solid matte-black vinyl, a large cream label,
+  // and a light spindle dot — a plain black record, not a colored one.
+  readonly property color discColor: "#120f0d"
   readonly property color inkColor: "#f5ead6"
+  readonly property color labelColor: "#ece4d3"
+  readonly property color labelInkColor: "#3a322b"
+
+  // Dense, tightly-spaced groove rings (real vinyl has dozens, not a handful) —
+  // generated instead of listed so the spacing stays even if discSize changes.
+  readonly property var grooveFractions: {
+    var arr = []
+    var steps = 26
+    var outer = 0.97
+    var inner = 0.46
+    for (var i = 0; i < steps; i++)
+      arr.push(outer - i * (outer - inner) / (steps - 1))
+    return arr
+  }
 
   // The visible content (disc + text + controls row). Coverchy.qml uses it
   // as the window's input mask, so the transparent padding around it is
   // click-through.
   readonly property Item inputItem: content
 
-  implicitWidth: discSize + 48
+  // discSize is the side of the square sleeve; the record is almost as big as
+  // the sleeve and peeks out of its right edge (~56% of the record visible).
+  readonly property real recordSize: discSize * 0.98
+  readonly property real stageWidth: discSize * 1.56
+
+  implicitWidth: stageWidth + 48
   implicitHeight: discSize + 96
 
   property real spinAngle: 0
@@ -54,11 +75,37 @@ Item {
     spacing: 10
 
     Item {
-      id: disc
-      width: root.discSize
+      id: stage
+      width: root.stageWidth
       height: root.discSize
-      anchors.horizontalCenter: parent.horizontalCenter
+
+    Item {
+      id: disc
+      width: root.recordSize
+      height: root.recordSize
+      x: root.discSize * 1.07 - width / 2
+      y: (root.discSize - height) / 2
       rotation: root.spinAngle
+      // Soft halo so the disc reads as a solid object instead of blending
+      // into whatever is behind the widget. No offset, so it stays even
+      // while the disc spins.
+      layer.enabled: true
+      layer.effect: MultiEffect {
+        shadowEnabled: true
+        shadowColor: "#000000"
+        shadowOpacity: 0.45
+        shadowBlur: 0.8
+        shadowHorizontalOffset: 0
+        shadowVerticalOffset: 0
+      }
+
+      Rectangle {
+        id: discMask
+        anchors.fill: parent
+        radius: width / 2
+        visible: false
+        layer.enabled: true
+      }
 
       Rectangle {
         anchors.fill: parent
@@ -67,81 +114,119 @@ Item {
       }
 
       Repeater {
-        model: [0.90, 0.78, 0.66, 0.56, 0.47]
+        model: root.grooveFractions
         delegate: Rectangle {
           required property real modelData
+          required property int index
           anchors.centerIn: disc
           width: disc.width * modelData
           height: width
           radius: width / 2
           color: "transparent"
           border.width: 1
-          border.color: Qt.alpha(root.inkColor, 0.08)
+          border.color: Qt.alpha(root.inkColor, index % 3 === 0 ? 0.16 : 0.07)
+        }
+      }
+
+      // Diagonal glossy highlight, masked to the disc's circle.
+      Rectangle {
+        anchors.fill: parent
+        rotation: 35
+        opacity: 0.14
+        gradient: Gradient {
+          GradientStop { position: 0.0; color: "transparent" }
+          GradientStop { position: 0.42; color: Qt.alpha(root.inkColor, 0.55) }
+          GradientStop { position: 0.58; color: "transparent" }
+          GradientStop { position: 1.0; color: "transparent" }
+        }
+        layer.enabled: true
+        layer.effect: MultiEffect {
+          maskEnabled: true
+          maskSource: discMask
+          maskThresholdMin: 0.5
+          maskSpreadAtMin: 0.02
         }
       }
 
       Item {
         id: label
         anchors.centerIn: disc
-        width: disc.width * 0.38
+        width: disc.width * 0.42
         height: width
 
         Rectangle {
-          id: labelMask
           anchors.fill: parent
           radius: width / 2
-          visible: false
-          // MultiEffect samples maskSource as a texture; without its own
-          // layer the hidden Rectangle provides no texture and the art is
-          // masked out entirely.
-          layer.enabled: true
+          color: root.labelColor
         }
 
-        Rectangle {
-          anchors.fill: parent
-          radius: width / 2
-          color: Qt.darker(root.discColor, 1.3)
-          visible: !root.hasArt || artImage.status !== Image.Ready
-        }
-
-        Text {
-          textFormat: Text.PlainText
-          anchors.centerIn: parent
-          text: "󰝚"
-          font.pixelSize: label.width * 0.4
-          color: root.inkColor
-          opacity: 0.6
-          visible: !root.hasArt || artImage.status !== Image.Ready
-        }
-
-        Image {
-          id: artImage
-          anchors.fill: parent
-          source: root.artUrl
-          fillMode: Image.PreserveAspectCrop
-          asynchronous: true
-          visible: root.hasArt && status === Image.Ready
-          layer.enabled: true
-          layer.effect: MultiEffect {
-            maskEnabled: true
-            maskSource: labelMask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 0.02
+        Repeater {
+          model: 3
+          delegate: Rectangle {
+            required property int index
+            anchors.centerIn: parent
+            width: label.width * (0.9 - index * 0.22)
+            height: width
+            radius: width / 2
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.alpha(root.labelInkColor, 0.35)
           }
         }
 
         Rectangle {
           anchors.centerIn: parent
-          width: 6
-          height: 6
-          radius: 3
+          width: label.width * 0.08
+          height: width
+          radius: width / 2
           color: root.discColor
         }
       }
     }
 
-    Column {
+    // Square sleeve on top of the record.
+    Item {
+      id: sleeve
       width: root.discSize
+      height: root.discSize
+      layer.enabled: true
+      layer.effect: MultiEffect {
+        shadowEnabled: true
+        shadowColor: "#000000"
+        shadowOpacity: 0.5
+        shadowBlur: 0.8
+        shadowHorizontalOffset: 3
+        shadowVerticalOffset: 0
+      }
+
+      Rectangle {
+        anchors.fill: parent
+        color: "#1a1613"
+      }
+
+      Text {
+        textFormat: Text.PlainText
+        anchors.centerIn: parent
+        text: "󰝚"
+        font.pixelSize: sleeve.width * 0.4
+        color: root.inkColor
+        opacity: 0.4
+        visible: !root.hasArt || artImage.status !== Image.Ready
+      }
+
+      Image {
+        id: artImage
+        anchors.fill: parent
+        source: root.artUrl
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        visible: root.hasArt && status === Image.Ready
+      }
+    }
+    }
+
+    Column {
+      width: root.stageWidth
       anchors.horizontalCenter: parent.horizontalCenter
       spacing: 2
 

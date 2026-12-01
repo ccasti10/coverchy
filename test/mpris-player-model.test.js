@@ -126,3 +126,14 @@ run("list inputs accept array-likes (QML sequence wrappers are not real Arrays)"
 })
 
 console.log("All MprisPlayerModel tests passed")
+
+run("parseConfig maps named sizes s/m/l/xl (case-insensitive) to pixels", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "s" })).size, 140)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "M" })).size, 200)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "l" })).size, 280)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: " XL " })).size, 360)
+})
+
+run("parseConfig ignores an unknown named size", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "huge" })).size, 200)
+})

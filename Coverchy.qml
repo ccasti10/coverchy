@@ -122,7 +122,7 @@ Item {
     screen: root.targetScreen
     visible: root.configReady && root.hasMedia && root.targetScreen !== null
     color: "transparent"
-    implicitWidth: root.config.size + 48
+    implicitWidth: root.config.size * 1.56 + 48
     implicitHeight: root.config.size + 100
 
     anchors.top: root.anchorTop

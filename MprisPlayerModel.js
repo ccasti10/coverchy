@@ -5,6 +5,10 @@ function defaultConfig() {
   return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200 }
 }
 
+// Named sizes = side of the square sleeve in pixels (the record peeking out
+// of it scales along). A plain number of pixels (100-400) is still accepted.
+const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 360 }
+
 const VALID_LAYERS = ["overlay", "background"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 
@@ -22,7 +26,11 @@ function parseConfig(rawText) {
   if (VALID_CORNERS.indexOf(parsed.corner) !== -1) cfg.corner = parsed.corner
   if (typeof parsed.margin === "number" && parsed.margin >= 0 && parsed.margin <= 200) cfg.margin = parsed.margin
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)
-  if (typeof parsed.size === "number" && parsed.size >= 100 && parsed.size <= 400) cfg.size = parsed.size
+  if (typeof parsed.size === "string" && SIZE_PRESETS[parsed.size.trim().toLowerCase()] !== undefined) {
+    cfg.size = SIZE_PRESETS[parsed.size.trim().toLowerCase()]
+  } else if (typeof parsed.size === "number" && parsed.size >= 100 && parsed.size <= 400) {
+    cfg.size = parsed.size
+  }
 
   return cfg
 }
