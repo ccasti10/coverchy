@@ -18,7 +18,8 @@ run("defaultConfig returns the expected shape", () => {
     theme: "vinyl",
     textAlign: "center",
     fontFamily: "",
-    fontSize: 0
+    fontSize: 0,
+    showProgress: true
   })
 })
 
@@ -171,4 +172,9 @@ run("parseConfig ignores out-of-range fontSize and over-long fontFamily", () => 
   assert.strictEqual(Model.parseConfig(JSON.stringify({ fontSize: 4 })).fontSize, 0)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ fontSize: 99 })).fontSize, 0)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ fontFamily: "x".repeat(65) })).fontFamily, "")
+})
+
+run("parseConfig accepts a boolean showProgress and ignores other types", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ showProgress: false })).showProgress, false)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ showProgress: "no" })).showProgress, true)
 })

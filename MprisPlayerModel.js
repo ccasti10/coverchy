@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0 }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -33,6 +33,7 @@ function parseConfig(rawText) {
     if (family.length <= 64) cfg.fontFamily = family
   }
   if (typeof parsed.fontSize === "number" && Math.round(parsed.fontSize) >= 8 && Math.round(parsed.fontSize) <= 32) cfg.fontSize = Math.round(parsed.fontSize)
+  if (typeof parsed.showProgress === "boolean") cfg.showProgress = parsed.showProgress
   if (typeof parsed.margin === "number" && parsed.margin >= 0 && parsed.margin <= 200) cfg.margin = parsed.margin
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)
   if (typeof parsed.size === "string" && SIZE_PRESETS[parsed.size.trim().toLowerCase()] !== undefined) {

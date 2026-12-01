@@ -12,6 +12,7 @@ Item {
   property string textAlign: "center"
   property string fontFamily: ""
   property int fontSize: 0
+  property bool showProgress: true
   readonly property int effectiveFontSize: fontSize > 0 ? fontSize : Style.font.body
   property bool fontListOpen: false
   readonly property var fontFamilies: {
@@ -255,6 +256,33 @@ Item {
             width: 40
             label: "+"
             onClicked: root.changed("fontSize", Math.min(32, root.effectiveFontSize + 1))
+          }
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: 6
+        Text {
+          textFormat: Text.PlainText
+          text: "Barra de progreso"
+          color: root.ink
+          opacity: 0.7
+          font.pixelSize: Style.font.caption
+        }
+        Row {
+          spacing: 6
+          Chip {
+            width: (column.width - 6) / 2
+            label: "Mostrar"
+            selected: root.showProgress
+            onClicked: root.changed("showProgress", true)
+          }
+          Chip {
+            width: (column.width - 6) / 2
+            label: "Ocultar"
+            selected: !root.showProgress
+            onClicked: root.changed("showProgress", false)
           }
         }
       }

@@ -15,6 +15,7 @@ Item {
   property string artUrl: ""
   property bool playing: false
   property string textAlign: "center"
+  property bool showProgress: true
   property string fontFamily: ""
   property int fontSize: 0
   readonly property string textFamily: fontFamily !== "" ? fontFamily : Style.font.family
@@ -336,7 +337,7 @@ Item {
       id: progress
       width: root.discSize
       height: 16
-      visible: root.length > 0
+      visible: root.showProgress && root.length > 0
       readonly property real fraction: root.length > 0 ? Math.min(1, Math.max(0, root.position / root.length)) : 0
       property bool dragging: false
       property real dragFraction: 0
