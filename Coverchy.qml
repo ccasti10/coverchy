@@ -41,7 +41,9 @@ Item {
   // settings.json; the file watcher above applies them live.
   readonly property string themeFile: root.config.theme === "vinyl-up" ? "VinylUpTheme.qml"
     : root.config.theme === "vinyl-disc" ? "VinylDiscTheme.qml"
-    : root.config.theme === "cover" ? "CoverTheme.qml" : "VinylTheme.qml"
+    : root.config.theme === "cover" ? "CoverTheme.qml"
+    : root.config.theme === "cd" ? "CdTheme.qml"
+    : root.config.theme === "cassette" ? "CassetteTheme.qml" : "VinylTheme.qml"
 
   property bool settingsOpen: false
 
@@ -81,7 +83,8 @@ Item {
       textAlign: root.config.textAlign,
       fontFamily: root.config.fontFamily,
       fontSize: root.config.fontSize,
-      showProgress: root.config.showProgress
+      showProgress: root.config.showProgress,
+      accentColor: root.config.accentColor
     }
     next[key] = value
     settingsFile.setText(JSON.stringify(next, null, 2) + "\n")
@@ -254,6 +257,7 @@ Item {
     Binding { target: themeLoader.item; property: "canNext"; value: root.canNext; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canPrev"; value: root.canPrev; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "discSize"; value: root.config.size; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "accentColor"; value: root.config.accentColor; when: themeLoader.status === Loader.Ready }
 
     Connections {
       target: themeLoader.item
@@ -335,6 +339,7 @@ Item {
     Binding { target: settingsLoader.item; property: "diagnosticsCopied"; value: root.diagnosticsCopied; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "showProgress"; value: root.config.showProgress; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "fontSize"; value: root.config.fontSize; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "accentColor"; value: root.config.accentColor; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "layerMode"; value: root.config.layer; when: settingsLoader.status === Loader.Ready }
 

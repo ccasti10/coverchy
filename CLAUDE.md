@@ -28,6 +28,8 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `VinylUpTheme.qml` | Theme `vinyl-up`: record rising out of the sleeve's top, art as label, accent ring |
 | `VinylDiscTheme.qml` | Theme `vinyl-disc`: record only |
 | `CoverTheme.qml` | Theme `cover`: cover art only |
+| `CdTheme.qml` | Theme `cd`: compact disc printed with the art (static) |
+| `CassetteTheme.qml` | Theme `cassette`: classic cassette, art on the paper label, reels spin |
 | `Controls.qml` | Prev / play-pause / next row, shared by all themes |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings card (pure view; emits `changed(key, value)`) |
@@ -41,7 +43,7 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 (`themeFile` picks the file from `config.theme`). It must expose:
 
 - inputs: `title artist album artUrl playing canNext canPrev position length
-  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize`
+  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize accentColor`
 - signals: `playPauseRequested nextRequested previousRequested settingsRequested
   seekRequested(real) volumeRequested(real) openPlayerRequested`
 - `readonly property Item inputItem` (the window's input mask: only this area
@@ -59,7 +61,7 @@ the "Tema" chips in `SettingsPanel.qml`, add a test and document it.
 
 `layer` (overlay|background), `corner`, `margin`, `monitor`, `size`
 (s|m|l|xl or 100-400), `theme`, `textAlign` (left|center|right), `fontFamily`,
-`fontSize` (8-32, 0 = default), `showProgress`. Invalid values fall back to the
+`fontSize` (8-32, 0 = default), `showProgress`, `accentColor` (`#rrggbb`, used by the cassette stripe). Invalid values fall back to the
 defaults in `parseConfig`; never trust the file's content.
 
 ## Gotchas (learned the hard way)

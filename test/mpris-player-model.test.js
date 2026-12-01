@@ -19,7 +19,8 @@ run("defaultConfig returns the expected shape", () => {
     textAlign: "center",
     fontFamily: "",
     fontSize: 0,
-    showProgress: true
+    showProgress: true,
+    accentColor: "#d9482b"
   })
 })
 
@@ -160,6 +161,18 @@ run("parseConfig accepts the cover theme", () => {
 
 run("parseConfig accepts the vinyl-disc theme", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "vinyl-disc" })).theme, "vinyl-disc")
+})
+
+run("parseConfig accepts the cd and cassette themes", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "cd" })).theme, "cd")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "cassette" })).theme, "cassette")
+})
+
+run("parseConfig accepts a #rrggbb accentColor and rejects anything else", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: "#2F5BD8" })).accentColor, "#2f5bd8")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: "red" })).accentColor, "#d9482b")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: "#12345" })).accentColor, "#d9482b")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: 7 })).accentColor, "#d9482b")
 })
 
 run("parseConfig accepts fontFamily and fontSize within limits", () => {

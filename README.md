@@ -11,13 +11,17 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   <img src="docs/screenshots/vinyl-up.png" alt="Vinilo arriba theme" height="260">
   <img src="docs/screenshots/vinyl-disc.png" alt="Vinyl theme" height="260">
   <img src="docs/screenshots/cover.png" alt="Cover theme" height="260">
+  <img src="docs/screenshots/cd.png" alt="CD theme" height="260">
+  <img src="docs/screenshots/cassette.png" alt="Cassette theme" height="260">
 </p>
 
 ## Features
 
-- **4 themes**: *Vinilo lateral* (the record peeks out of the sleeve's right
+- **6 themes**: *Vinilo lateral* (the record peeks out of the sleeve's right
   side), *Vinilo arriba* (it rises out of the top, the cover art is its label),
-  *Vinyl* (just the spinning record) and *Cover* (just the cover art).
+  *Vinyl* (just the spinning record), *Cover* (just the cover art), *CD*
+  (a compact disc printed with the cover) and *Casete* (a classic cassette with
+  the cover on its paper label, whose reels turn).
 - **Hover controls** over the cover: previous, play/pause, next, plus a speaker
   icon and slider for the player's own volume.
 - **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
@@ -73,12 +77,13 @@ and are applied live when the file changes:
 
 | Key | Values | Default |
 |---|---|---|
-| `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"` | `"vinyl"` |
+| `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"`, `"cd"`, `"cassette"` | `"vinyl"` |
 | `size` | `"s"` (140 px), `"m"` (200), `"l"` (280), `"xl"` (360) or a number 100-400: side of the cover | `"m"` |
 | `textAlign` | `"left"`, `"center"`, `"right"` | `"center"` |
 | `fontFamily` | an installed font family, `""` = the system font | `""` |
 | `fontSize` | title size in px (8-32), `0` = shell default; artist and time scale with it | `0` |
 | `showProgress` | `true` / `false` | `true` |
+| `accentColor` | `"#rrggbb"`: color of the *cassette* label stripe | `"#d9482b"` |
 | `corner` | `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"` | `"bottom-right"` |
 | `margin` | pixels from the screen edge (0-200) | `24` |
 | `monitor` | a screen name from `hyprctl monitors`, `""` = first screen | `""` |

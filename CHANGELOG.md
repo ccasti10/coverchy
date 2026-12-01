@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- New themes `cd` (a still compact disc printed with the cover art) and `cassette`
+  (a classic cassette: the art on its paper label, a tape window whose reels
+  turn and whose tape pack follows the song's progress).
+- New setting `accentColor` (with a color picker in the settings card, shown for
+  the cassette theme) for the cassette's label stripe.
+
 ## 1.0.0
 
 First public release. Everything from the development versions below, plus:

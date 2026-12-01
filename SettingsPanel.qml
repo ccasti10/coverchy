@@ -13,6 +13,7 @@ Item {
   property string fontFamily: ""
   property int fontSize: 0
   property bool showProgress: true
+  property string accentColor: "#d9482b"
   property bool diagnosticsCopied: false
   readonly property int effectiveFontSize: fontSize > 0 ? fontSize : Style.font.body
   property bool fontListOpen: false
@@ -110,7 +111,9 @@ Item {
               { value: "vinyl", label: "Vinilo lateral" },
               { value: "vinyl-up", label: "Vinilo arriba" },
               { value: "vinyl-disc", label: "Vinyl" },
-              { value: "cover", label: "Cover" }
+              { value: "cover", label: "Cover" },
+              { value: "cd", label: "CD" },
+              { value: "cassette", label: "Casete" }
             ]
             delegate: Chip {
               required property var modelData
@@ -258,6 +261,39 @@ Item {
             width: 40
             label: "+"
             onClicked: root.changed("fontSize", Math.min(32, root.effectiveFontSize + 1))
+          }
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: 6
+        visible: root.theme === "cassette"
+        Text {
+          textFormat: Text.PlainText
+          text: "Color de la franja"
+          color: root.ink
+          opacity: 0.7
+          font.pixelSize: Style.font.caption
+        }
+        Row {
+          spacing: 8
+          Repeater {
+            model: ["#d9482b", "#2f5bd8", "#e8a317", "#2f9e6b", "#e0568c", "#e9e4d8"]
+            delegate: Rectangle {
+              required property string modelData
+              width: 28
+              height: 28
+              radius: 14
+              color: modelData
+              border.width: root.accentColor === modelData ? 2 : 1
+              border.color: root.accentColor === modelData ? root.ink : Qt.alpha(root.ink, 0.25)
+              MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.changed("accentColor", parent.modelData)
+              }
+            }
           }
         }
       }

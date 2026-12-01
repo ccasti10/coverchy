@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b" }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -10,7 +10,7 @@ function defaultConfig() {
 const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 360 }
 
 const VALID_LAYERS = ["overlay", "background"]
-const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover"]
+const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover", "cd", "cassette"]
 const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 
@@ -33,6 +33,7 @@ function parseConfig(rawText) {
     if (family.length <= 64) cfg.fontFamily = family
   }
   if (typeof parsed.fontSize === "number" && Math.round(parsed.fontSize) >= 8 && Math.round(parsed.fontSize) <= 32) cfg.fontSize = Math.round(parsed.fontSize)
+  if (typeof parsed.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor.trim())) cfg.accentColor = parsed.accentColor.trim().toLowerCase()
   if (typeof parsed.showProgress === "boolean") cfg.showProgress = parsed.showProgress
   if (typeof parsed.margin === "number" && parsed.margin >= 0 && parsed.margin <= 200) cfg.margin = parsed.margin
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)

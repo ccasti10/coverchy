@@ -29,6 +29,7 @@ Item {
   property bool canNext: false
   property bool canPrev: false
   property int discSize: 200
+  property string accentColor: "#d9482b"
 
   signal playPauseRequested()
   signal nextRequested()
