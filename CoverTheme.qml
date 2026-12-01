@@ -31,6 +31,7 @@ Item {
   signal nextRequested()
   signal previousRequested()
   signal settingsRequested()
+  signal openPlayerRequested()
   signal seekRequested(real seconds)
 
   readonly property int hAlign: textAlign === "left" ? Text.AlignLeft : textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
@@ -151,6 +152,15 @@ Item {
         width: parent.width
         horizontalAlignment: root.hAlign
         text: root.title !== "" ? root.title : "Sin reproducción"
+        font.underline: titleArea.containsMouse
+        MouseArea {
+          id: titleArea
+          anchors.fill: parent
+          acceptedButtons: Qt.LeftButton
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.openPlayerRequested()
+        }
         color: root.inkColor
         font.bold: true
         font.family: root.textFamily

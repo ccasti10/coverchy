@@ -134,6 +134,12 @@ Item {
     onTriggered: { if (root.activePlayer) root.activePlayer.positionChanged() }
   }
 
+  // Bring the player's own window forward (MPRIS Raise), whichever app it is.
+  function openPlayer() {
+    var p = root.activePlayer
+    if (p && p.canRaise) p.raise()
+  }
+
   function seekTo(seconds) {
     var p = root.activePlayer
     if (p && p.canSeek && p.positionSupported) p.position = seconds
@@ -223,6 +229,7 @@ Item {
       function onNextRequested() { root.nextTrack() }
       function onPreviousRequested() { root.previousTrack() }
       function onSeekRequested(seconds) { root.seekTo(seconds) }
+      function onOpenPlayerRequested() { root.openPlayer() }
       function onSettingsRequested() { root.settingsOpen = !root.settingsOpen }
     }
   }

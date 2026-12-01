@@ -4,6 +4,10 @@ A desktop widget showing the current MPRIS track's cover art and playback
 controls, inspired by Sleeve (replay.software/sleeve). Unlike a bar widget,
 it lives permanently on the desktop in its own window.
 
+## Opening the player
+
+Left-click the song title to bring the player's window (Spotify, a browser, ...) forward. It uses the MPRIS `Raise` call, so it works for any player that supports it.
+
 ## Progress bar
 
 Under the title there is a compact progress bar with elapsed/total time. Click or drag on it to seek (when the player allows seeking). It is hidden for streams without a known length.
