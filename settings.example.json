@@ -1,0 +1,12 @@
+{
+  "layer": "overlay",
+  "corner": "bottom-right",
+  "margin": 24,
+  "monitor": "",
+  "size": "m",
+  "theme": "vinyl",
+  "textAlign": "center",
+  "fontFamily": "",
+  "fontSize": 0,
+  "showProgress": true
+}

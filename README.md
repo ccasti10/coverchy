@@ -1,61 +1,112 @@
 # Coverchy
 
-A desktop widget showing the current MPRIS track's cover art and playback
-controls, inspired by Sleeve (replay.software/sleeve). Unlike a bar widget,
-it lives permanently on the desktop in its own window.
+A desktop widget for [Omarchy](https://omarchy.org) that shows the cover art of
+the track that is playing, with playback controls. It lives permanently on the
+desktop in its own window (not in the bar) and works with any player that speaks
+MPRIS: Spotify, browsers, mpv, and so on. Inspired by
+[Sleeve](https://replay.software/sleeve) for macOS.
 
-## Opening the player
+<p align="center">
+  <img src="docs/screenshots/vinyl.png" alt="Vinilo lateral theme" height="260">
+  <img src="docs/screenshots/vinyl-up.png" alt="Vinilo arriba theme" height="260">
+  <img src="docs/screenshots/vinyl-disc.png" alt="Vinyl theme" height="260">
+  <img src="docs/screenshots/cover.png" alt="Cover theme" height="260">
+</p>
 
-Left-click the song title to bring the player's window (Spotify, a browser, ...) forward. It uses the MPRIS `Raise` call, so it works for any player that supports it.
+## Features
 
-## Volume
+- **4 themes**: *Vinilo lateral* (the record peeks out of the sleeve's right
+  side), *Vinilo arriba* (it rises out of the top, the cover art is its label),
+  *Vinyl* (just the spinning record) and *Cover* (just the cover art).
+- **Hover controls** over the cover: previous, play/pause, next, plus a speaker
+  icon and slider for the player's own volume.
+- **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
+- **Left-click the title** to bring the player's window forward.
+- **Right-click settings card**: theme, size (S/M/L/XL), text alignment, font and
+  font size, progress bar on/off, screen corner and layer (above windows or as
+  wallpaper). Changes apply live.
+- **Report a problem** from the card: *Informar issue* copies a diagnostics
+  report ready to paste into a GitHub issue (no track titles, no personal data).
 
-On hover, the bottom of the cover (or record) shows a speaker icon and a slider for the *player's own* volume (MPRIS `Volume`, it does not touch the system volume). Click the speaker to mute / restore, click or drag the slider to set the level, scroll over it to nudge it. It only appears for players that expose a volume.
+<p align="center">
+  <img src="docs/screenshots/settings-card.png" alt="Settings card" height="480">
+  <img src="docs/screenshots/hover.png" alt="Controls shown on hover" height="300">
+</p>
 
-## Progress bar
+## Requirements
 
-Under the title there is a compact progress bar with elapsed/total time. Click or drag on it to seek (when the player allows seeking). It is hidden for streams without a known length.
+- Omarchy with the Quickshell-based shell (`omarchy plugin` available).
+- A player that exposes MPRIS. Volume control and seeking only show up when the
+  player supports them.
+- `wl-clipboard` for the *Informar issue* button.
 
-## Reporting a problem
+## Install
 
-Open the settings card (right click) and press **Informar issue**, then paste the result in a new issue (or run `tools/diagnose.sh`). It contains the plugin version, your `settings.json`, tool versions, the MPRIS players running and recent log lines, and no track titles. `CLAUDE.md` documents the project for whoever fixes it.
+```sh
+omarchy plugin add https://github.com/ccasti10/coverchy.git --enable
+```
+
+Update later with `omarchy plugin update io.github.cnicolas.coverchy`. To remove it,
+`omarchy plugin remove io.github.cnicolas.coverchy`.
+
+> The interface is in Spanish.
+
+## Usage
+
+| Action | Result |
+|---|---|
+| Hover the cover | Shows the controls and the volume slider |
+| Left-click the title | Brings the player's window forward |
+| Click / drag the progress bar | Seeks |
+| Right-click the widget | Opens the settings card |
+| Click outside the card, or its ✕ | Closes it |
+
+A paused player that still has track info (a paused browser tab, paused Spotify)
+counts as media, so the widget stays visible. In *overlay* mode it only takes
+clicks over its own content; the transparent space around it lets clicks through.
 
 ## Settings
 
-Right-click the widget to open a small settings card (size, corner, layer); it writes `settings.json` for you. You can also edit the file by hand:
+Everything is available in the settings card. The values live in `settings.json`
+inside the plugin folder (created on first change; see `settings.example.json`)
+and are applied live when the file changes:
 
-Edit `settings.json` in this folder (changes apply live):
+| Key | Values | Default |
+|---|---|---|
+| `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"` | `"vinyl"` |
+| `size` | `"s"` (140 px), `"m"` (200), `"l"` (280), `"xl"` (360) or a number 100-400: side of the cover | `"m"` |
+| `textAlign` | `"left"`, `"center"`, `"right"` | `"center"` |
+| `fontFamily` | an installed font family, `""` = the system font | `""` |
+| `fontSize` | title size in px (8-32), `0` = shell default; artist and time scale with it | `0` |
+| `showProgress` | `true` / `false` | `true` |
+| `corner` | `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"` | `"bottom-right"` |
+| `margin` | pixels from the screen edge (0-200) | `24` |
+| `monitor` | a screen name from `hyprctl monitors`, `""` = first screen | `""` |
+| `layer` | `"overlay"` (above windows) or `"background"` (behind them, like the wallpaper) | `"overlay"` |
 
-- `layer`: `"overlay"` (always on top of windows) or `"background"` (behind them, like the wallpaper).
-- `corner`: `"top-left"`, `"top-right"`, `"bottom-left"`, or `"bottom-right"`.
-- `margin`: pixels from the screen edge (0-200).
-- `monitor`: a screen name (e.g. `"DP-2"`, from `hyprctl monitors`), or `""` for the first screen.
-- `theme`: `"vinyl"` (record peeking out of the sleeve's right side, default) or `"vinyl-up"` (record rising out of the sleeve's top, album art as its label; the media controls appear over the cover on hover) `"vinyl-disc"` (only the spinning record, album art as its label), or `"cover"` (only the square cover art, no record).
-- `textAlign`: `"left"`, `"center"` (default) or `"right"`: alignment of the title and artist under the cover.
-- `fontFamily`: name of an installed font family for the title/artist/time (`""` = the system font). `fontSize`: title size in pixels (8-32, `0` = the shell default); the artist and time scale with it. Both are also in the settings card (clicking the "Tamaño" button resets the size to the default).
-- `showProgress`: `true` (default) or `false` to hide the progress bar.
-- `size`: `"s"` (140 px), `"m"` (200 px, default), `"l"` (280 px) or `"xl"` (360 px): the side of the square cover; the record peeking out scales with it. A plain number of pixels (100-400) also works.
+Invalid values fall back to the default. If you want a corner that is never in
+the way, use `"layer": "background"` or leave a margin around the widget.
 
-### Clicks in overlay mode
+Cover art is only loaded from `file://` and `https://` URLs. Players that send
+the art as a `data:` URI (for example mpv-mpris) will show a placeholder.
 
-In `overlay` mode the widget takes clicks and scroll over its own content
-(the disc, the title/artist and the controls row, which stays clickable
-even while the controls are faded out so that hovering can reveal them).
-The transparent space beside the disc lets clicks through to the window
-underneath. The widget is visible most of the time, because a *paused*
-player with track info (a paused browser tab, a paused Spotify) still
-counts as media. So if you want a corner that never gets in the way, put
-the widget somewhere you don't click, or use `"layer": "background"`.
+## Reporting a problem
 
-## Themes
+Right-click the widget and press **Informar issue**, then paste the result into a
+[new issue](../../issues/new/choose). You can also run `tools/diagnose.sh`.
 
-Only one theme exists today: **Vinilo** (`VinylTheme.qml`), a spinning
-record. More themes are planned (Glass, Minimal, Aluminio, Caoba, Arce,
-Spotlight) but not implemented yet.
+## Development
 
-To add a new theme later: create `<Name>Theme.qml` next to `VinylTheme.qml`
-with the same properties (`title`, `artist`, `album`, `artUrl`, `playing`,
-`canNext`, `canPrev`, `discSize`) and signals (`playPauseRequested()`,
-`nextRequested()`, `previousRequested()`), then swap which theme
-`Coverchy.qml` instantiates (or add a `theme` setting + a small loader, once
-there's more than one to choose between).
+`CLAUDE.md` documents the architecture, the theme contract and the gotchas;
+`CONTRIBUTING.md` explains how to contribute. Tests:
+
+```sh
+node test/mpris-player-model.test.js
+```
+
+After changing code, run `omarchy restart shell` (editing `settings.json` applies
+live).
+
+## License
+
+[MIT](LICENSE)

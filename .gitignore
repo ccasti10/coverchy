@@ -1,1 +1,3 @@
 *.swp
+# Your own configuration (written by the settings card); see settings.example.json
+settings.json

@@ -10,7 +10,9 @@ Item {
   property var shell: null
 
   readonly property string home: Quickshell.env("HOME")
-  readonly property string configPath: root.home + "/.config/omarchy/plugins/io.github.cnicolas.coverchy/settings.json"
+  // The plugin's own folder, wherever it was installed.
+  readonly property string pluginDir: decodeURIComponent(Qt.resolvedUrl(".").toString().replace(/^file:\/\//, "")).replace(/\/$/, "")
+  readonly property string configPath: root.pluginDir + "/settings.json"
 
   property var config: MprisPlayerModel.defaultConfig()
 
@@ -45,7 +47,7 @@ Item {
 
   // "Informar issue": runs tools/diagnose.sh and puts the report on the
   // clipboard, ready to paste into a GitHub issue.
-  readonly property string diagnoseScript: root.home + "/.config/omarchy/plugins/io.github.cnicolas.coverchy/tools/diagnose.sh"
+  readonly property string diagnoseScript: root.pluginDir + "/tools/diagnose.sh"
   property bool diagnosticsCopied: false
 
   Process {
