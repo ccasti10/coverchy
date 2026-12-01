@@ -15,7 +15,8 @@ run("defaultConfig returns the expected shape", () => {
     margin: 24,
     monitor: "",
     size: 200,
-    theme: "vinyl"
+    theme: "vinyl",
+    textAlign: "center"
   })
 })
 
@@ -142,4 +143,10 @@ run("parseConfig ignores an unknown named size", () => {
 run("parseConfig accepts a known theme and rejects an unknown one", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "vinyl-up" })).theme, "vinyl-up")
   assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "nope" })).theme, "vinyl")
+})
+
+run("parseConfig accepts left/center/right textAlign and rejects others", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ textAlign: "left" })).textAlign, "left")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ textAlign: "right" })).textAlign, "right")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ textAlign: "justify" })).textAlign, "center")
 })

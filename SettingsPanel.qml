@@ -9,6 +9,7 @@ Item {
   id: root
   property string sizeName: "m"
   property string theme: "vinyl"
+  property string textAlign: "center"
   property string corner: "bottom-right"
   property string layerMode: "overlay"
 
@@ -125,6 +126,35 @@ Item {
               label: modelData.label
               selected: root.sizeName === modelData.value
               onClicked: root.changed("size", modelData.value)
+            }
+          }
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: 6
+        Text {
+          textFormat: Text.PlainText
+          text: "Texto"
+          color: root.ink
+          opacity: 0.7
+          font.pixelSize: Style.font.caption
+        }
+        Row {
+          spacing: 6
+          Repeater {
+            model: [
+              { value: "left", label: "Izquierda" },
+              { value: "center", label: "Centro" },
+              { value: "right", label: "Derecha" }
+            ]
+            delegate: Chip {
+              required property var modelData
+              width: (column.width - 12) / 3
+              label: modelData.label
+              selected: root.textAlign === modelData.value
+              onClicked: root.changed("textAlign", modelData.value)
             }
           }
         }

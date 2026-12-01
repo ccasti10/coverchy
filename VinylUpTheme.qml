@@ -14,6 +14,7 @@ Item {
   property string album: ""
   property string artUrl: ""
   property bool playing: false
+  property string textAlign: "center"
   property real position: 0
   property real length: 0
   property bool canSeek: false
@@ -27,6 +28,7 @@ Item {
   signal settingsRequested()
   signal seekRequested(real seconds)
 
+  readonly property int hAlign: textAlign === "left" ? Text.AlignLeft : textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
   readonly property bool hasArt: root.artUrl !== ""
   // Classic pressing palette: solid matte-black vinyl, a large cream label,
   // and a light spindle dot — a plain black record, not a colored one.
@@ -91,7 +93,7 @@ Item {
   Column {
     id: content
     anchors.centerIn: parent
-    spacing: 10
+    spacing: 6
 
     Item {
       id: stage
@@ -294,14 +296,13 @@ Item {
     }
 
     Column {
-      width: root.stageWidth
-      anchors.horizontalCenter: parent.horizontalCenter
-      spacing: 2
+      width: root.discSize
+      spacing: 1
 
       Text {
         textFormat: Text.PlainText
         width: parent.width
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: root.hAlign
         text: root.title !== "" ? root.title : "Sin reproducción"
         color: root.inkColor
         font.bold: true
@@ -313,7 +314,7 @@ Item {
       Text {
         textFormat: Text.PlainText
         width: parent.width
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: root.hAlign
         text: root.artist
         color: root.inkColor
         opacity: 0.75
@@ -326,8 +327,8 @@ Item {
 
     Item {
       id: progress
-      width: root.stageWidth
-      height: 22
+      width: root.discSize
+      height: 16
       visible: root.length > 0
       readonly property real fraction: root.length > 0 ? Math.min(1, Math.max(0, root.position / root.length)) : 0
       property bool dragging: false
@@ -341,7 +342,7 @@ Item {
         text: root.formatTime(progress.shown * root.length)
         color: root.inkColor
         opacity: 0.7
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.caption - 2
       }
 
       Text {
@@ -351,40 +352,40 @@ Item {
         text: root.formatTime(root.length)
         color: root.inkColor
         opacity: 0.7
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.caption - 2
       }
 
       Item {
         id: track
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 38
-        anchors.rightMargin: 38
+        anchors.leftMargin: 28
+        anchors.rightMargin: 28
         anchors.verticalCenter: parent.verticalCenter
-        height: 16
+        height: 14
 
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width
-          height: 4
-          radius: 2
+          height: 3
+          radius: 1.5
           color: Qt.alpha(root.inkColor, 0.22)
         }
 
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width * progress.shown
-          height: 4
-          radius: 2
+          height: 3
+          radius: 1.5
           color: root.inkColor
         }
 
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           x: parent.width * progress.shown - width / 2
-          width: 10
-          height: 10
-          radius: 5
+          width: 8
+          height: 8
+          radius: 4
           color: root.inkColor
           visible: root.canSeek && (barArea.containsMouse || progress.dragging)
         }

@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl" }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center" }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -11,6 +11,7 @@ const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 360 }
 
 const VALID_LAYERS = ["overlay", "background"]
 const VALID_THEMES = ["vinyl", "vinyl-up"]
+const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 
 function parseConfig(rawText) {
@@ -26,6 +27,7 @@ function parseConfig(rawText) {
   if (VALID_LAYERS.indexOf(parsed.layer) !== -1) cfg.layer = parsed.layer
   if (VALID_CORNERS.indexOf(parsed.corner) !== -1) cfg.corner = parsed.corner
   if (VALID_THEMES.indexOf(parsed.theme) !== -1) cfg.theme = parsed.theme
+  if (VALID_TEXT_ALIGNS.indexOf(parsed.textAlign) !== -1) cfg.textAlign = parsed.textAlign
   if (typeof parsed.margin === "number" && parsed.margin >= 0 && parsed.margin <= 200) cfg.margin = parsed.margin
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)
   if (typeof parsed.size === "string" && SIZE_PRESETS[parsed.size.trim().toLowerCase()] !== undefined) {
