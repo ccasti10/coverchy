@@ -14,6 +14,11 @@ Item {
   property string artUrl: ""
   property bool playing: false
   property string textAlign: "center"
+  property string fontFamily: ""
+  property int fontSize: 0
+  readonly property string textFamily: fontFamily !== "" ? fontFamily : Style.font.family
+  readonly property int bodySize: fontSize > 0 ? fontSize : Style.font.body
+  readonly property int captionSize: fontSize > 0 ? Math.max(8, Math.round(fontSize * 0.83)) : Style.font.caption
   property real position: 0
   property real length: 0
   property bool canSeek: false
@@ -50,7 +55,7 @@ Item {
   readonly property real stageHeight: discSize
 
   implicitWidth: stageWidth + 48
-  implicitHeight: stageHeight + 88
+  implicitHeight: content.implicitHeight + 24
 
   function formatTime(secs) {
     var t = Math.max(0, Math.floor(secs || 0))
@@ -147,7 +152,8 @@ Item {
         text: root.title !== "" ? root.title : "Sin reproducción"
         color: root.inkColor
         font.bold: true
-        font.pixelSize: Style.font.body
+        font.family: root.textFamily
+        font.pixelSize: root.bodySize
         elide: Text.ElideRight
         maximumLineCount: 1
       }
@@ -159,7 +165,8 @@ Item {
         text: root.artist
         color: root.inkColor
         opacity: 0.75
-        font.pixelSize: Style.font.caption
+        font.family: root.textFamily
+        font.pixelSize: root.captionSize
         elide: Text.ElideRight
         maximumLineCount: 1
         visible: root.artist !== ""
@@ -183,7 +190,8 @@ Item {
         text: root.formatTime(progress.shown * root.length)
         color: root.inkColor
         opacity: 0.7
-        font.pixelSize: Style.font.caption - 2
+        font.family: root.textFamily
+        font.pixelSize: root.captionSize - 2
       }
 
       Text {
@@ -193,7 +201,8 @@ Item {
         text: root.formatTime(root.length)
         color: root.inkColor
         opacity: 0.7
-        font.pixelSize: Style.font.caption - 2
+        font.family: root.textFamily
+        font.pixelSize: root.captionSize - 2
       }
 
       Item {

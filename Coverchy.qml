@@ -56,7 +56,9 @@ Item {
       monitor: root.config.monitor,
       size: root.sizeName !== "" ? root.sizeName : root.config.size,
       theme: root.config.theme,
-      textAlign: root.config.textAlign
+      textAlign: root.config.textAlign,
+      fontFamily: root.config.fontFamily,
+      fontSize: root.config.fontSize
     }
     next[key] = value
     settingsFile.setText(JSON.stringify(next, null, 2) + "\n")
@@ -207,6 +209,8 @@ Item {
     Binding { target: themeLoader.item; property: "length"; value: root.length; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canSeek"; value: root.canSeek; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "textAlign"; value: root.config.textAlign; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "fontFamily"; value: root.config.fontFamily; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "fontSize"; value: root.config.fontSize; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canNext"; value: root.canNext; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canPrev"; value: root.canPrev; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "discSize"; value: root.config.size; when: themeLoader.status === Loader.Ready }
@@ -285,6 +289,8 @@ Item {
     Binding { target: settingsLoader.item; property: "sizeName"; value: root.sizeName; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "theme"; value: root.config.theme; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "textAlign"; value: root.config.textAlign; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "fontFamily"; value: root.config.fontFamily; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "fontSize"; value: root.config.fontSize; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "layerMode"; value: root.config.layer; when: settingsLoader.status === Loader.Ready }
 

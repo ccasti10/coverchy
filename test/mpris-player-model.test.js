@@ -16,7 +16,9 @@ run("defaultConfig returns the expected shape", () => {
     monitor: "",
     size: 200,
     theme: "vinyl",
-    textAlign: "center"
+    textAlign: "center",
+    fontFamily: "",
+    fontSize: 0
   })
 })
 
@@ -157,4 +159,16 @@ run("parseConfig accepts the cover theme", () => {
 
 run("parseConfig accepts the vinyl-disc theme", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "vinyl-disc" })).theme, "vinyl-disc")
+})
+
+run("parseConfig accepts fontFamily and fontSize within limits", () => {
+  const cfg = Model.parseConfig(JSON.stringify({ fontFamily: " Noto Sans ", fontSize: 16 }))
+  assert.strictEqual(cfg.fontFamily, "Noto Sans")
+  assert.strictEqual(cfg.fontSize, 16)
+})
+
+run("parseConfig ignores out-of-range fontSize and over-long fontFamily", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ fontSize: 4 })).fontSize, 0)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ fontSize: 99 })).fontSize, 0)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ fontFamily: "x".repeat(65) })).fontFamily, "")
 })

@@ -10,6 +10,22 @@ Item {
   property string sizeName: "m"
   property string theme: "vinyl"
   property string textAlign: "center"
+  property string fontFamily: ""
+  property int fontSize: 0
+  readonly property int effectiveFontSize: fontSize > 0 ? fontSize : Style.font.body
+  property bool fontListOpen: false
+  readonly property var fontFamilies: {
+    var list = Qt.fontFamilies()
+    var seen = {}
+    var out = [""]
+    for (var i = 0; i < list.length; i++) {
+      var name = list[i]
+      if (seen[name]) continue
+      seen[name] = true
+      out.push(name)
+    }
+    return out
+  }
   property string corner: "bottom-right"
   property string layerMode: "overlay"
 
@@ -159,6 +175,86 @@ Item {
               selected: root.textAlign === modelData.value
               onClicked: root.changed("textAlign", modelData.value)
             }
+          }
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: 6
+        Text {
+          textFormat: Text.PlainText
+          text: "Fuente"
+          color: root.ink
+          opacity: 0.7
+          font.pixelSize: Style.font.caption
+        }
+        Chip {
+          width: parent.width
+          label: (root.fontFamily !== "" ? root.fontFamily : "Por defecto") + (root.fontListOpen ? "  ▴" : "  ▾")
+          onClicked: root.fontListOpen = !root.fontListOpen
+        }
+        Rectangle {
+          width: parent.width
+          height: 160
+          radius: 8
+          color: Qt.alpha(root.ink, 0.05)
+          visible: root.fontListOpen
+          clip: true
+
+          ListView {
+            anchors.fill: parent
+            anchors.margins: 4
+            model: root.fontFamilies
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            delegate: Rectangle {
+              required property string modelData
+              width: ListView.view.width
+              height: 26
+              radius: 6
+              readonly property bool current: modelData === root.fontFamily
+              color: current ? root.accent : Qt.alpha(root.ink, rowArea.containsMouse ? 0.12 : 0)
+              Text {
+                textFormat: Text.PlainText
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                elide: Text.ElideRight
+                text: modelData !== "" ? modelData : "Por defecto"
+                color: parent.current ? root.accentInk : root.ink
+                font.family: modelData !== "" ? modelData : Style.font.family
+                font.pixelSize: Style.font.caption + 1
+              }
+              MouseArea {
+                id: rowArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.changed("fontFamily", modelData)
+              }
+            }
+          }
+        }
+        Row {
+          spacing: 6
+          Chip {
+            width: 40
+            label: "−"
+            onClicked: root.changed("fontSize", Math.max(8, root.effectiveFontSize - 1))
+          }
+          Chip {
+            width: column.width - 40 * 2 - 12
+            label: "Tamaño " + root.effectiveFontSize
+            selected: false
+            onClicked: root.changed("fontSize", 0)
+          }
+          Chip {
+            width: 40
+            label: "+"
+            onClicked: root.changed("fontSize", Math.min(32, root.effectiveFontSize + 1))
           }
         }
       }
