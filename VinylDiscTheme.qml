@@ -15,6 +15,8 @@ Item {
   property bool playing: false
   property string textAlign: "center"
   property bool showProgress: true
+  property real volume: 1
+  property bool volumeSupported: false
   property string fontFamily: ""
   property int fontSize: 0
   readonly property string textFamily: fontFamily !== "" ? fontFamily : Style.font.family
@@ -31,6 +33,7 @@ Item {
   signal nextRequested()
   signal previousRequested()
   signal settingsRequested()
+  signal volumeRequested(real value)
   signal openPlayerRequested()
   signal seekRequested(real seconds)
 
@@ -253,6 +256,16 @@ Item {
         anchors.centerIn: parent
         source: Qt.resolvedUrl("Controls.qml")
       }
+
+      Loader {
+        id: volumeLoader
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: parent.height * 0.17
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width * 0.5
+        height: 28
+        source: Qt.resolvedUrl("VolumeControl.qml")
+      }
     }
     }
 
@@ -394,5 +407,14 @@ Item {
     function onPlayPauseRequested() { root.playPauseRequested() }
     function onNextRequested() { root.nextRequested() }
     function onPreviousRequested() { root.previousRequested() }
+  }
+
+  Binding { target: volumeLoader.item; property: "shown"; value: sleeveHover.hovered; when: volumeLoader.status === Loader.Ready }
+  Binding { target: volumeLoader.item; property: "volume"; value: root.volume; when: volumeLoader.status === Loader.Ready }
+  Binding { target: volumeLoader.item; property: "supported"; value: root.volumeSupported; when: volumeLoader.status === Loader.Ready }
+
+  Connections {
+    target: volumeLoader.item
+    function onVolumeRequested(value) { root.volumeRequested(value) }
   }
 }

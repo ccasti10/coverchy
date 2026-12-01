@@ -10,6 +10,7 @@
 - Song progress bar with elapsed/total time and click-to-seek.
 - Media controls shown over the cover (or record) on hover.
 - Text alignment, font family and font size options.
+- Speaker icon with a volume slider (player volume) over the cover on hover.
 - Left-click the title to raise the player window.
 - `tools/diagnose.sh` and issue templates; `CLAUDE.md` with the project context.
 

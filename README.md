@@ -8,6 +8,10 @@ it lives permanently on the desktop in its own window.
 
 Left-click the song title to bring the player's window (Spotify, a browser, ...) forward. It uses the MPRIS `Raise` call, so it works for any player that supports it.
 
+## Volume
+
+On hover, the bottom of the cover (or record) shows a speaker icon and a slider for the *player's own* volume (MPRIS `Volume`, it does not touch the system volume). Click the speaker to mute / restore, click or drag the slider to set the level, scroll over it to nudge it. It only appears for players that expose a volume.
+
 ## Progress bar
 
 Under the title there is a compact progress bar with elapsed/total time. Click or drag on it to seek (when the player allows seeking). It is hidden for streams without a known length.

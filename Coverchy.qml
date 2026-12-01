@@ -160,6 +160,14 @@ Item {
     if (p && p.canRaise) p.raise()
   }
 
+  readonly property bool volumeSupported: root.activePlayer !== null && !!root.activePlayer.volumeSupported
+  readonly property real volume: root.volumeSupported ? root.activePlayer.volume : 1
+
+  function setVolume(value) {
+    var p = root.activePlayer
+    if (p && p.volumeSupported) p.volume = Math.max(0, Math.min(1, value))
+  }
+
   function seekTo(seconds) {
     var p = root.activePlayer
     if (p && p.canSeek && p.positionSupported) p.position = seconds
@@ -237,6 +245,8 @@ Item {
     Binding { target: themeLoader.item; property: "canSeek"; value: root.canSeek; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "textAlign"; value: root.config.textAlign; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "fontFamily"; value: root.config.fontFamily; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "volume"; value: root.volume; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "volumeSupported"; value: root.volumeSupported; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "showProgress"; value: root.config.showProgress; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "fontSize"; value: root.config.fontSize; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canNext"; value: root.canNext; when: themeLoader.status === Loader.Ready }
@@ -249,6 +259,7 @@ Item {
       function onNextRequested() { root.nextTrack() }
       function onPreviousRequested() { root.previousTrack() }
       function onSeekRequested(seconds) { root.seekTo(seconds) }
+      function onVolumeRequested(value) { root.setVolume(value) }
       function onOpenPlayerRequested() { root.openPlayer() }
       function onSettingsRequested() { root.settingsOpen = !root.settingsOpen }
     }

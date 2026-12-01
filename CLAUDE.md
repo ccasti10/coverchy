@@ -29,6 +29,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `VinylDiscTheme.qml` | Theme `vinyl-disc`: record only |
 | `CoverTheme.qml` | Theme `cover`: cover art only |
 | `Controls.qml` | Prev / play-pause / next row, shared by all themes |
+| `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings card (pure view; emits `changed(key, value)`) |
 | `settings.json` | User config, watched live and rewritten by the settings card |
 | `tools/diagnose.sh` | Prints the Markdown diagnostics report for issues |
@@ -42,7 +43,7 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 - inputs: `title artist album artUrl playing canNext canPrev position length
   canSeek textAlign fontFamily fontSize showProgress discSize`
 - signals: `playPauseRequested nextRequested previousRequested settingsRequested
-  seekRequested(real) openPlayerRequested`
+  seekRequested(real) volumeRequested(real) openPlayerRequested`
 - `readonly property Item inputItem` (the window's input mask: only this area
   takes clicks, the transparent padding is click-through)
 - `implicitWidth` / `implicitHeight` (the window sizes itself from them)
