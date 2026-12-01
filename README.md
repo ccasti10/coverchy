@@ -14,7 +14,7 @@ Under the title there is a compact progress bar with elapsed/total time. Click o
 
 ## Reporting a problem
 
-Open the settings card (right click) and press **Copiar diagnóstico para un issue**, then paste the result in a new issue (or run `tools/diagnose.sh`). It contains the plugin version, your `settings.json`, tool versions, the MPRIS players running and recent log lines, and no track titles. `CLAUDE.md` documents the project for whoever fixes it.
+Open the settings card (right click) and press **Informar issue**, then paste the result in a new issue (or run `tools/diagnose.sh`). It contains the plugin version, your `settings.json`, tool versions, the MPRIS players running and recent log lines, and no track titles. `CLAUDE.md` documents the project for whoever fixes it.
 
 ## Settings
 

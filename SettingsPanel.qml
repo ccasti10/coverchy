@@ -350,7 +350,7 @@ Item {
 
       Chip {
         width: parent.width
-        label: root.diagnosticsCopied ? "Copiado ✓" : "Copiar diagnóstico para un issue"
+        label: root.diagnosticsCopied ? "Diagnóstico copiado ✓" : "Informar issue"
         onClicked: root.diagnosticsRequested()
       }
     }

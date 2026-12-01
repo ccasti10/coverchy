@@ -8,7 +8,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 ## When an issue arrives
 
 1. Read the issue's **diagnostics block** (output of `tools/diagnose.sh`, or the
-   "Copiar diagnóstico" button in the settings card). It has the version, the
+   "Informar issue" button in the settings card). It has the version, the
    user's `settings.json`, tool versions, running MPRIS players and log lines.
 2. Reproduce with the same `settings.json` (see "Verifying" below).
 3. Fix the smallest thing that explains the report. Add or extend a test in
