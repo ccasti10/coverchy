@@ -18,6 +18,7 @@ Edit `settings.json` in this folder (changes apply live):
 - `corner`: `"top-left"`, `"top-right"`, `"bottom-left"`, or `"bottom-right"`.
 - `margin`: pixels from the screen edge (0-200).
 - `monitor`: a screen name (e.g. `"DP-2"`, from `hyprctl monitors`), or `""` for the first screen.
+- `theme`: `"vinyl"` (record peeking out of the sleeve's right side, default) or `"vinyl-up"` (record rising out of the sleeve's top, album art as its label).
 - `size`: `"s"` (140 px), `"m"` (200 px, default), `"l"` (280 px) or `"xl"` (360 px): the side of the square cover; the record peeking out scales with it. A plain number of pixels (100-400) also works.
 
 ### Clicks in overlay mode

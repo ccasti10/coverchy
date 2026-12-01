@@ -50,7 +50,8 @@ Item {
       corner: root.config.corner,
       margin: root.config.margin,
       monitor: root.config.monitor,
-      size: root.sizeName !== "" ? root.sizeName : root.config.size
+      size: root.sizeName !== "" ? root.sizeName : root.config.size,
+      theme: root.config.theme
     }
     next[key] = value
     settingsFile.setText(JSON.stringify(next, null, 2) + "\n")
@@ -160,8 +161,8 @@ Item {
     screen: root.targetScreen
     visible: root.configReady && root.hasMedia && root.targetScreen !== null
     color: "transparent"
-    implicitWidth: root.config.size * 1.56 + 48
-    implicitHeight: root.config.size + 132
+    implicitWidth: themeLoader.item ? themeLoader.item.implicitWidth : root.config.size + 48
+    implicitHeight: themeLoader.item ? themeLoader.item.implicitHeight : root.config.size + 132
 
     anchors.top: root.anchorTop
     anchors.bottom: root.anchorBottom
@@ -189,7 +190,7 @@ Item {
     Loader {
       id: themeLoader
       anchors.fill: parent
-      source: Qt.resolvedUrl("VinylTheme.qml")
+      source: Qt.resolvedUrl(root.config.theme === "vinyl-up" ? "VinylUpTheme.qml" : "VinylTheme.qml")
     }
 
     Binding { target: themeLoader.item; property: "title"; value: root.title; when: themeLoader.status === Loader.Ready }
@@ -258,8 +259,8 @@ Item {
     anchors.right: root.anchorRight
 
     // Sit next to the widget, on the side facing the screen's middle.
-    margins.top: root.anchorTop ? root.config.margin + root.config.size + 144 : 0
-    margins.bottom: root.anchorBottom ? root.config.margin + root.config.size + 144 : 0
+    margins.top: root.anchorTop ? root.config.margin + panel.implicitHeight + 12 : 0
+    margins.bottom: root.anchorBottom ? root.config.margin + panel.implicitHeight + 12 : 0
     margins.left: root.anchorLeft ? root.config.margin : 0
     margins.right: root.anchorRight ? root.config.margin : 0
 
@@ -276,6 +277,7 @@ Item {
     }
 
     Binding { target: settingsLoader.item; property: "sizeName"; value: root.sizeName; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "theme"; value: root.config.theme; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "layerMode"; value: root.config.layer; when: settingsLoader.status === Loader.Ready }
 

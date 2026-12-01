@@ -14,7 +14,8 @@ run("defaultConfig returns the expected shape", () => {
     corner: "bottom-right",
     margin: 24,
     monitor: "",
-    size: 200
+    size: 200,
+    theme: "vinyl"
   })
 })
 
@@ -136,4 +137,9 @@ run("parseConfig maps named sizes s/m/l/xl (case-insensitive) to pixels", () => 
 
 run("parseConfig ignores an unknown named size", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "huge" })).size, 200)
+})
+
+run("parseConfig accepts a known theme and rejects an unknown one", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "vinyl-up" })).theme, "vinyl-up")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "nope" })).theme, "vinyl")
 })

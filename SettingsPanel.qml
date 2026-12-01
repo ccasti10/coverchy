@@ -8,6 +8,7 @@ import qs.Commons
 Item {
   id: root
   property string sizeName: "m"
+  property string theme: "vinyl"
   property string corner: "bottom-right"
   property string layerMode: "overlay"
 
@@ -67,6 +68,34 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.closeRequested()
+          }
+        }
+      }
+
+      Column {
+        width: parent.width
+        spacing: 6
+        Text {
+          textFormat: Text.PlainText
+          text: "Tema"
+          color: root.ink
+          opacity: 0.7
+          font.pixelSize: Style.font.caption
+        }
+        Row {
+          spacing: 6
+          Repeater {
+            model: [
+              { value: "vinyl", label: "Vinilo lateral" },
+              { value: "vinyl-up", label: "Vinilo arriba" }
+            ]
+            delegate: Chip {
+              required property var modelData
+              width: (column.width - 6) / 2
+              label: modelData.label
+              selected: root.theme === modelData.value
+              onClicked: root.changed("theme", modelData.value)
+            }
           }
         }
       }
