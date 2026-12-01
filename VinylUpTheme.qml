@@ -62,7 +62,7 @@ Item {
   readonly property real stageHeight: sleeveTop + discSize
 
   implicitWidth: stageWidth + 48
-  implicitHeight: stageHeight + 132
+  implicitHeight: stageHeight + 88
 
   function formatTime(secs) {
     var t = Math.max(0, Math.floor(secs || 0))
@@ -273,6 +273,23 @@ Item {
         asynchronous: true
         visible: root.hasArt && status === Image.Ready
       }
+
+      // Hover-revealed controls on top of the cover. HoverHandler (not a
+      // MouseArea) so hovering stays true while the pointer is over the buttons.
+      HoverHandler { id: sleeveHover }
+
+      Rectangle {
+        anchors.fill: parent
+        color: "#000000"
+        opacity: sleeveHover.hovered ? 0.45 : 0
+        Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
+      }
+
+      Loader {
+        id: controlsLoader
+        anchors.centerIn: parent
+        source: Qt.resolvedUrl("Controls.qml")
+      }
     }
     }
 
@@ -390,14 +407,9 @@ Item {
       }
     }
 
-    Loader {
-      id: controlsLoader
-      anchors.horizontalCenter: parent.horizontalCenter
-      source: Qt.resolvedUrl("Controls.qml")
-    }
   }
 
-  Binding { target: controlsLoader.item; property: "shown"; value: hoverArea.containsMouse; when: controlsLoader.status === Loader.Ready }
+  Binding { target: controlsLoader.item; property: "shown"; value: sleeveHover.hovered; when: controlsLoader.status === Loader.Ready }
   Binding { target: controlsLoader.item; property: "playing"; value: root.playing; when: controlsLoader.status === Loader.Ready }
   Binding { target: controlsLoader.item; property: "canNext"; value: root.canNext; when: controlsLoader.status === Loader.Ready }
   Binding { target: controlsLoader.item; property: "canPrev"; value: root.canPrev; when: controlsLoader.status === Loader.Ready }
