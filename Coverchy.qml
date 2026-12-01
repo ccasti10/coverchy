@@ -37,6 +37,9 @@ Item {
 
   // Settings card (right click on the widget). Values are written back to
   // settings.json; the file watcher above applies them live.
+  readonly property string themeFile: root.config.theme === "vinyl-up" ? "VinylUpTheme.qml"
+    : root.config.theme === "cover" ? "CoverTheme.qml" : "VinylTheme.qml"
+
   property bool settingsOpen: false
 
   readonly property string sizeName: {
@@ -191,7 +194,7 @@ Item {
     Loader {
       id: themeLoader
       anchors.fill: parent
-      source: Qt.resolvedUrl(root.config.theme === "vinyl-up" ? "VinylUpTheme.qml" : "VinylTheme.qml")
+      source: Qt.resolvedUrl(root.themeFile)
     }
 
     Binding { target: themeLoader.item; property: "title"; value: root.title; when: themeLoader.status === Loader.Ready }

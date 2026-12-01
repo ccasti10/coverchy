@@ -150,3 +150,7 @@ run("parseConfig accepts left/center/right textAlign and rejects others", () => 
   assert.strictEqual(Model.parseConfig(JSON.stringify({ textAlign: "right" })).textAlign, "right")
   assert.strictEqual(Model.parseConfig(JSON.stringify({ textAlign: "justify" })).textAlign, "center")
 })
+
+run("parseConfig accepts the cover theme", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "cover" })).theme, "cover")
+})

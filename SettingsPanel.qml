@@ -83,12 +83,14 @@ Item {
           opacity: 0.7
           font.pixelSize: Style.font.caption
         }
-        Row {
+        Grid {
+          columns: 2
           spacing: 6
           Repeater {
             model: [
               { value: "vinyl", label: "Vinilo lateral" },
-              { value: "vinyl-up", label: "Vinilo arriba" }
+              { value: "vinyl-up", label: "Vinilo arriba" },
+              { value: "cover", label: "Solo carátula" }
             ]
             delegate: Chip {
               required property var modelData
