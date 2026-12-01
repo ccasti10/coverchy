@@ -35,6 +35,27 @@ Item {
     }
   }
 
+  // Settings card (right click on the widget). Values are written back to
+  // settings.json; the file watcher above applies them live.
+  property bool settingsOpen: false
+
+  readonly property string sizeName: {
+    var s = root.config.size
+    return s === 140 ? "s" : s === 200 ? "m" : s === 280 ? "l" : s === 360 ? "xl" : ""
+  }
+
+  function saveSetting(key, value) {
+    var next = {
+      layer: root.config.layer,
+      corner: root.config.corner,
+      margin: root.config.margin,
+      monitor: root.config.monitor,
+      size: root.sizeName !== "" ? root.sizeName : root.config.size
+    }
+    next[key] = value
+    settingsFile.setText(JSON.stringify(next, null, 2) + "\n")
+  }
+
   Timer {
     id: layerRebuild
     interval: 100
@@ -168,6 +189,52 @@ Item {
       function onPlayPauseRequested() { root.togglePlaying() }
       function onNextRequested() { root.nextTrack() }
       function onPreviousRequested() { root.previousTrack() }
+      function onSettingsRequested() { root.settingsOpen = !root.settingsOpen }
+    }
+  }
+
+  // Separate window so the widget's own input mask and size stay untouched.
+  // Always on the overlay layer: it has to be usable even when the widget
+  // itself lives on the background layer.
+  PanelWindow {
+    id: settingsWindow
+    screen: root.targetScreen
+    visible: root.settingsOpen && root.targetScreen !== null
+    color: "transparent"
+    implicitWidth: 280
+    implicitHeight: settingsLoader.item ? settingsLoader.item.implicitHeight : 300
+
+    anchors.top: root.anchorTop
+    anchors.bottom: root.anchorBottom
+    anchors.left: root.anchorLeft
+    anchors.right: root.anchorRight
+
+    // Sit next to the widget, on the side facing the screen's middle.
+    margins.top: root.anchorTop ? root.config.margin + root.config.size + 112 : 0
+    margins.bottom: root.anchorBottom ? root.config.margin + root.config.size + 112 : 0
+    margins.left: root.anchorLeft ? root.config.margin : 0
+    margins.right: root.anchorRight ? root.config.margin : 0
+
+    WlrLayershell.namespace: "coverchy-settings"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+
+    Loader {
+      id: settingsLoader
+      anchors.fill: parent
+      active: settingsWindow.visible
+      source: Qt.resolvedUrl("SettingsPanel.qml")
+    }
+
+    Binding { target: settingsLoader.item; property: "sizeName"; value: root.sizeName; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "layerMode"; value: root.config.layer; when: settingsLoader.status === Loader.Ready }
+
+    Connections {
+      target: settingsLoader.item
+      function onChanged(key, value) { root.saveSetting(key, value) }
+      function onCloseRequested() { root.settingsOpen = false }
     }
   }
 }

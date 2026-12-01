@@ -20,6 +20,7 @@ Item {
   signal playPauseRequested()
   signal nextRequested()
   signal previousRequested()
+  signal settingsRequested()
 
   readonly property bool hasArt: root.artUrl !== ""
   // Classic pressing palette: solid matte-black vinyl, a large cream label,
@@ -67,6 +68,8 @@ Item {
     id: hoverArea
     anchors.fill: parent
     hoverEnabled: true
+    acceptedButtons: Qt.RightButton
+    onClicked: root.settingsRequested()
   }
 
   Column {

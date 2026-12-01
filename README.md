@@ -6,6 +6,8 @@ it lives permanently on the desktop in its own window.
 
 ## Settings
 
+Right-click the widget to open a small settings card (size, corner, layer); it writes `settings.json` for you. You can also edit the file by hand:
+
 Edit `settings.json` in this folder (changes apply live):
 
 - `layer`: `"overlay"` (always on top of windows) or `"background"` (behind them, like the wallpaper).
