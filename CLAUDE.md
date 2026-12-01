@@ -1,0 +1,110 @@
+# Coverchy: context for fixing issues
+
+Coverchy (`io.github.cnicolas.coverchy`) is an Omarchy / Quickshell **service plugin**: a
+persistent desktop widget (its own Wayland layer-shell window) that shows the
+current MPRIS track's cover art with media controls. It is inspired by the
+macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
+
+## When an issue arrives
+
+1. Read the issue's **diagnostics block** (output of `tools/diagnose.sh`, or the
+   "Copiar diagnóstico" button in the settings card). It has the version, the
+   user's `settings.json`, tool versions, running MPRIS players and log lines.
+2. Reproduce with the same `settings.json` (see "Verifying" below).
+3. Fix the smallest thing that explains the report. Add or extend a test in
+   `test/` when the bug is in `MprisPlayerModel.js`.
+4. Verify in the real shell (screenshot), run the tests, update `README.md` and
+   `CHANGELOG.md`, bump `manifest.json` `version` for user-visible changes.
+5. Commit with a message that says what changed and why.
+
+## File map
+
+| File | Role |
+|---|---|
+| `manifest.json` | Plugin metadata, `kinds: ["service"]`, entry point `Coverchy.qml` |
+| `Coverchy.qml` | The service. MPRIS player selection, config load/save, the three windows (widget, settings card, click-outside catcher) |
+| `MprisPlayerModel.js` | Pure logic (no Quickshell types): `defaultConfig`, `parseConfig`, player selection, art URL sanitizing, screen picking. Tested with Node |
+| `VinylTheme.qml` | Theme `vinyl`: sleeve + record peeking out of its right side |
+| `VinylUpTheme.qml` | Theme `vinyl-up`: record rising out of the sleeve's top, art as label, accent ring |
+| `VinylDiscTheme.qml` | Theme `vinyl-disc`: record only |
+| `CoverTheme.qml` | Theme `cover`: cover art only |
+| `Controls.qml` | Prev / play-pause / next row, shared by all themes |
+| `SettingsPanel.qml` | Right-click settings card (pure view; emits `changed(key, value)`) |
+| `settings.json` | User config, watched live and rewritten by the settings card |
+| `tools/diagnose.sh` | Prints the Markdown diagnostics report for issues |
+| `test/mpris-player-model.test.js` | Node tests for `MprisPlayerModel.js` |
+
+## Theme contract
+
+Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
+(`themeFile` picks the file from `config.theme`). It must expose:
+
+- inputs: `title artist album artUrl playing canNext canPrev position length
+  canSeek textAlign fontFamily fontSize showProgress discSize`
+- signals: `playPauseRequested nextRequested previousRequested settingsRequested
+  seekRequested(real) openPlayerRequested`
+- `readonly property Item inputItem` (the window's input mask: only this area
+  takes clicks, the transparent padding is click-through)
+- `implicitWidth` / `implicitHeight` (the window sizes itself from them)
+
+`discSize` is the side of the square cover (or the record's diameter for
+`vinyl-disc`). `size` in settings is `s|m|l|xl` = 140/200/280/360 px.
+
+To add a theme: copy the closest existing theme file, add its id to
+`VALID_THEMES` in `MprisPlayerModel.js`, to `themeFile` in `Coverchy.qml`, to
+the "Tema" chips in `SettingsPanel.qml`, add a test and document it.
+
+## Config keys (`settings.json`)
+
+`layer` (overlay|background), `corner`, `margin`, `monitor`, `size`
+(s|m|l|xl or 100-400), `theme`, `textAlign` (left|center|right), `fontFamily`,
+`fontSize` (8-32, 0 = default), `showProgress`. Invalid values fall back to the
+defaults in `parseConfig`; never trust the file's content.
+
+## Gotchas (learned the hard way)
+
+- **No implicit QML types between files** of a third-party plugin: use
+  `Loader { source: Qt.resolvedUrl("File.qml") }` + `Binding` + `Connections`.
+- **Do not name a property `layer`** on an `Item` (clashes with the FINAL
+  `Item.layer`). The settings card uses `layerMode`.
+- **Code changes need `omarchy restart shell`.** `rescanPlugins` does not reload
+  code of a service plugin that already loaded once. Editing `settings.json`
+  does apply live.
+- **`WlrLayershell.layer` cannot be re-bound live.** `Coverchy.qml` hides the
+  panel for one beat (`layerRebuild`) so a new surface is created on the new layer.
+- **Input mask:** `mask: Region { item: inputItem }` must point at the real
+  content item, not the Loader that fills the window, or the corner is dead.
+- **MprisPlayer.position is not pushed.** A 500 ms timer calls `positionChanged()`
+  while playing.
+- **Player selection is sticky** (`stickyKey` by `dbusName`) so play/pause does
+  not jump to another paused player.
+- **`data:` cover URIs are rejected** by `sanitizeArtUrl` by design (only
+  `file://` and `https://`). mpv-mpris therefore shows no cover.
+- **Hover over buttons:** use `HoverHandler`, not a `MouseArea`, so hover stays
+  true while the pointer is over child buttons.
+- **MultiEffect masks** need the mask item to have `layer.enabled: true`.
+- The settings card is a separate overlay window and a transparent top-layer
+  window catches clicks outside it to close it.
+
+## Verifying a change
+
+```sh
+node test/mpris-player-model.test.js        # logic tests
+omarchy restart shell                       # load code changes
+journalctl --user --since "-20s" --no-pager | grep -i "coverchy\|Theme.qml\|SettingsPanel"
+grim /tmp/shot.png                          # screenshot, then crop the bottom-right
+```
+
+Move the cursor to test hover (a few small steps are needed for the shell to
+see the motion): `hyprctl dispatch "hl.dsp.cursor.move({x=3290,y=1250})"`.
+There is no tool here to synthesize clicks, so clicks must be tested by the
+user. To check the settings card without a click, temporarily default
+`settingsOpen` to `true` in `Coverchy.qml` and revert it.
+
+Do not commit the user's own `settings.json` changes together with code.
+
+## Known open issue
+
+The record can look partly transparent when a window is behind it; undiagnosed
+(maybe Hyprland's layer-surface fade). A `layer_rule` with `no_anim` for the
+namespace `coverchy` in the user's Hyprland config is the first thing to try.

@@ -43,6 +43,26 @@ Item {
 
   property bool settingsOpen: false
 
+  // "Copiar diagnóstico": runs tools/diagnose.sh and puts the report on the
+  // clipboard, ready to paste into a GitHub issue.
+  readonly property string diagnoseScript: root.home + "/.config/omarchy/plugins/io.github.cnicolas.coverchy/tools/diagnose.sh"
+  property bool diagnosticsCopied: false
+
+  Process {
+    id: diagnoseProcess
+    command: ["bash", "-c", "bash \"$1\" | wl-copy", "_", root.diagnoseScript]
+    onExited: (code) => {
+      root.diagnosticsCopied = code === 0
+      diagnosticsReset.restart()
+    }
+  }
+
+  Timer {
+    id: diagnosticsReset
+    interval: 2500
+    onTriggered: root.diagnosticsCopied = false
+  }
+
   readonly property string sizeName: {
     var s = root.config.size
     return s === 140 ? "s" : s === 200 ? "m" : s === 280 ? "l" : s === 360 ? "xl" : ""
@@ -299,6 +319,7 @@ Item {
     Binding { target: settingsLoader.item; property: "theme"; value: root.config.theme; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "textAlign"; value: root.config.textAlign; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "fontFamily"; value: root.config.fontFamily; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "diagnosticsCopied"; value: root.diagnosticsCopied; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "showProgress"; value: root.config.showProgress; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "fontSize"; value: root.config.fontSize; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
@@ -308,6 +329,7 @@ Item {
       target: settingsLoader.item
       function onChanged(key, value) { root.saveSetting(key, value) }
       function onCloseRequested() { root.settingsOpen = false }
+      function onDiagnosticsRequested() { diagnoseProcess.running = true }
     }
   }
 }

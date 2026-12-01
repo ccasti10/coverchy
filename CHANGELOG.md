@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.2.0
+
+- Themes: `vinyl` (square sleeve with the record peeking out of the right),
+  `vinyl-up`, `vinyl-disc` and `cover`, selectable from the settings card.
+- Size presets `s`, `m`, `l`, `xl`.
+- Right-click settings card: theme, size, text alignment, font, font size,
+  progress bar on/off, corner and layer. Closes with the X or a click outside.
+- Song progress bar with elapsed/total time and click-to-seek.
+- Media controls shown over the cover (or record) on hover.
+- Text alignment, font family and font size options.
+- Left-click the title to raise the player window.
+- `tools/diagnose.sh` and issue templates; `CLAUDE.md` with the project context.
+
+## 0.1.0
+
+- First version: persistent desktop widget with a spinning record whose label is
+  the cover art, MPRIS controls, configurable corner, layer and monitor.

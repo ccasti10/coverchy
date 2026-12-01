@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.cnicolas.coverchy",
   "name": "Coverchy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "cnicolas",
   "license": "MIT",
   "description": "Desktop widget with the current track's cover art and MPRIS controls, inspired by Sleeve. First theme: Vinilo.",

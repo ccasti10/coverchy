@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Prints a Markdown diagnostics report to paste into a Coverchy issue.
+# It never includes track titles, artists or any other personal data: only the
+# plugin version, your settings.json, versions of the tools involved, which
+# MPRIS players are running and recent Coverchy log lines.
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+section() { printf '\n### %s\n\n```\n' "$1"; }
+end() { printf '```\n'; }
+
+echo "## Coverchy diagnostics"
+
+section "Plugin"
+grep -E '"(id|version)"' "$dir/manifest.json" 2>&1
+git -C "$dir" log -1 --format='commit %h %s (%cd)' --date=short 2>&1
+end
+
+section "settings.json"
+cat "$dir/settings.json" 2>&1
+end
+
+section "System"
+uname -sr
+quickshell --version 2>&1 | head -1
+hyprctl version 2>&1 | head -1
+omarchy version 2>&1 | head -1
+end
+
+section "MPRIS players"
+busctl --user list 2>/dev/null | awk '/org\.mpris\.MediaPlayer2\./ {print $1}' || true
+end
+
+section "Layer surfaces (coverchy)"
+hyprctl layers 2>&1 | grep -i coverchy || echo "(none mapped)"
+end
+
+section "Recent log lines"
+journalctl --user -n 1500 --no-pager 2>/dev/null \
+  | grep -i "coverchy\|VinylTheme\|VinylUpTheme\|VinylDiscTheme\|CoverTheme\|SettingsPanel" \
+  | grep -v "is outside of the config folder\|Local plugin changed" \
+  | sed -E 's/^[^ ]+ [0-9]+ [0-9:]+ [^ ]+ //' \
+  | tail -30 | grep . || echo "(no relevant lines)"
+end

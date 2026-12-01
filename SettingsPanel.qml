@@ -13,6 +13,7 @@ Item {
   property string fontFamily: ""
   property int fontSize: 0
   property bool showProgress: true
+  property bool diagnosticsCopied: false
   readonly property int effectiveFontSize: fontSize > 0 ? fontSize : Style.font.body
   property bool fontListOpen: false
   readonly property var fontFamilies: {
@@ -32,6 +33,7 @@ Item {
 
   signal changed(string key, var value)
   signal closeRequested()
+  signal diagnosticsRequested()
 
   readonly property color bg: "#1b1714"
   readonly property color ink: "#f5ead6"
@@ -344,6 +346,12 @@ Item {
             }
           }
         }
+      }
+
+      Chip {
+        width: parent.width
+        label: root.diagnosticsCopied ? "Copiado ✓" : "Copiar diagnóstico para un issue"
+        onClicked: root.diagnosticsRequested()
       }
     }
   }

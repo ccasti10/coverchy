@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in Coverchy does not work as expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got. Screenshots help.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where?
+      options:
+        - Widget / theme looks wrong
+        - Media controls or progress bar
+        - Settings card (right click)
+        - Wrong player or no widget shown
+        - Opening the player (title click)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Player
+      description: Which app was playing (Spotify, a browser, mpv...)?
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Paste the output of `tools/diagnose.sh` (or use "Copiar diagnóstico" in the
+        settings card, then paste). It has no track titles or personal data.
+    validations:
+      required: true

@@ -12,6 +12,10 @@ Left-click the song title to bring the player's window (Spotify, a browser, ...)
 
 Under the title there is a compact progress bar with elapsed/total time. Click or drag on it to seek (when the player allows seeking). It is hidden for streams without a known length.
 
+## Reporting a problem
+
+Open the settings card (right click) and press **Copiar diagnóstico para un issue**, then paste the result in a new issue (or run `tools/diagnose.sh`). It contains the plugin version, your `settings.json`, tool versions, the MPRIS players running and recent log lines, and no track titles. `CLAUDE.md` documents the project for whoever fixes it.
+
 ## Settings
 
 Right-click the widget to open a small settings card (size, corner, layer); it writes `settings.json` for you. You can also edit the file by hand:
