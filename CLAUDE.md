@@ -41,7 +41,7 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 (`themeFile` picks the file from `config.theme`). It must expose:
 
 - inputs: `title artist album artUrl playing canNext canPrev position length
-  canSeek textAlign fontFamily fontSize showProgress discSize`
+  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize`
 - signals: `playPauseRequested nextRequested previousRequested settingsRequested
   seekRequested(real) volumeRequested(real) openPlayerRequested`
 - `readonly property Item inputItem` (the window's input mask: only this area
