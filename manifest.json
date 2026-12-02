@@ -5,7 +5,7 @@
   "version": "1.2.0",
   "author": "ccasti10",
   "license": "MIT",
-  "description": "Desktop widget with the current track's cover art and MPRIS controls, inspired by Sleeve. First theme: Vinilo.",
+  "description": "Desktop widget with the current track's cover art and MPRIS controls, inspired by Sleeve. Six themes: vinyl (three styles), cover, CD and cassette.",
   "kinds": ["service"],
   "entryPoints": {
     "service": "Coverchy.qml"

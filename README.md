@@ -21,7 +21,9 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   side), *Vinilo arriba* (it rises out of the top, the cover art is its label),
   *Vinyl* (just the spinning record), *Cover* (just the cover art), *CD*
   (a compact disc printed with the cover) and *Casete* (a classic cassette with
-  the cover on its paper label, whose reels turn).
+  the cover on its paper label, whose reels turn). The records and reels turn
+  slowly (one turn every 5 s) only while music plays, and a pause keeps their
+  position.
 - **Hover controls** over the cover: previous, play/pause, next, plus a speaker
   icon and slider for the player's own volume.
 - **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
@@ -31,6 +33,8 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   wallpaper). Changes apply live.
 - **Report a problem** from the card: *Informar issue* copies a diagnostics
   report ready to paste into a GitHub issue (no track titles, no personal data).
+- **Light on resources**: it runs inside the shell (no extra process), decodes
+  the cover at the size it is drawn, and only polls the player while it plays.
 
 <p align="center">
   <img src="docs/screenshots/settings-card.png" alt="Settings card" height="480">
@@ -93,7 +97,9 @@ Invalid values fall back to the default. If you want a corner that is never in
 the way, use `"layer": "background"` or leave a margin around the widget.
 
 Cover art is only loaded from `file://` and `https://` URLs. Players that send
-the art as a `data:` URI (for example mpv-mpris) will show a placeholder.
+the art as a `data:` URI will show a placeholder. mpv-mpris does that for art
+embedded in the file, but sends a `file://` URL when there is a `cover.jpg`
+next to it.
 
 ## Reporting a problem
 
@@ -102,9 +108,12 @@ Right-click the widget and press **Informar issue**, then paste the result into 
 
 ## Development
 
-Ideas and fixes are welcome: see `CONTRIBUTING.md` (open an issue, or fork and send a pull request).
-`CLAUDE.md` documents the architecture, the theme contract and the gotchas;
-`CONTRIBUTING.md` explains how to contribute. Tests:
+Ideas and fixes are welcome: open an issue, or fork and send a pull request
+(see `CONTRIBUTING.md`). `CLAUDE.md` documents the architecture, the gotchas and
+the theme contract, including how to add a theme: each theme draws its own art
+and loads the shared title/progress (`TrackInfo.qml`), controls
+(`Controls.qml`) and volume (`VolumeControl.qml`). Changes per version are in
+`CHANGELOG.md`. Tests:
 
 ```sh
 node test/mpris-player-model.test.js
