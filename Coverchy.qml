@@ -12,7 +12,13 @@ Item {
   readonly property string home: Quickshell.env("HOME")
   // The plugin's own folder, wherever it was installed.
   readonly property string pluginDir: decodeURIComponent(Qt.resolvedUrl(".").toString().replace(/^file:\/\//, "")).replace(/\/$/, "")
-  readonly property string configPath: root.pluginDir + "/settings.json"
+  // Outside the plugin folder on purpose: the shell reloads a plugin whenever a
+  // file inside its folder is written, which closed the settings window on
+  // every change.
+  readonly property string configPath: (Quickshell.env("XDG_CONFIG_HOME") || root.home + "/.config") + "/omarchy/coverchy.json"
+  // Where versions up to 1.2 kept it: read once to migrate when the new file
+  // does not exist yet.
+  readonly property string legacyConfigPath: root.pluginDir + "/settings.json"
 
   property var config: MprisPlayerModel.defaultConfig()
 
@@ -102,8 +108,18 @@ Item {
     watchChanges: true
     printErrors: false
     onLoaded: root.applyConfig(MprisPlayerModel.parseConfig(text()))
-    onLoadFailed: root.applyConfig(MprisPlayerModel.defaultConfig())
+    onLoadFailed: legacySettingsFile.path = root.legacyConfigPath
     onFileChanged: reload()
+  }
+
+  FileView {
+    id: legacySettingsFile
+    printErrors: false
+    onLoaded: {
+      root.applyConfig(MprisPlayerModel.parseConfig(text()))
+      settingsFile.setText(text())
+    }
+    onLoadFailed: root.applyConfig(MprisPlayerModel.defaultConfig())
   }
 
   readonly property var players: Mpris.players ? Mpris.players.values : []

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prints a Markdown diagnostics report to paste into a Coverchy issue.
 # It never includes track titles, artists or any other personal data: only the
-# plugin version, your settings.json, versions of the tools involved, which
+# plugin version, your settings (coverchy.json), versions of the tools involved, which
 # MPRIS players are running and recent Coverchy log lines.
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -15,8 +15,9 @@ grep -E '"(id|version)"' "$dir/manifest.json" 2>&1
 git -C "$dir" log -1 --format='commit %h %s (%cd)' --date=short 2>/dev/null || echo "(not a git checkout)"
 end
 
-section "settings.json"
-cat "$dir/settings.json" 2>&1
+section "Settings (coverchy.json)"
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/coverchy.json"
+cat "$cfg" 2>/dev/null || cat "$dir/settings.json" 2>/dev/null || echo "(no settings file: defaults)"
 end
 
 section "System"

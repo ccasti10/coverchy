@@ -77,9 +77,11 @@ clicks over its own content; the transparent space around it lets clicks through
 
 ## Settings
 
-Everything is available in the settings window. The values live in `settings.json`
-inside the plugin folder (created on first change; see `settings.example.json`)
-and are applied live when the file changes:
+Everything is available in the settings window. The values live in
+`~/.config/omarchy/coverchy.json` (created on first change; see
+`settings.example.json`) and are applied live when the file changes. Versions up
+to 1.2 kept them in `settings.json` inside the plugin folder; that file is copied
+over automatically the first time.
 
 | Key | Values | Default |
 |---|---|---|
@@ -121,7 +123,7 @@ and loads the shared title/progress (`TrackInfo.qml`), controls
 node test/mpris-player-model.test.js
 ```
 
-After changing code, run `omarchy restart shell` (editing `settings.json` applies
+After changing code, run `omarchy restart shell` (editing `coverchy.json` applies
 live). If your clone is not inside the plugin folder, `tools/deploy.sh` copies the
 runtime files there and restarts the shell for you.
 

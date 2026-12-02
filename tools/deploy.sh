@@ -2,7 +2,8 @@
 # Copies only what the shell needs at runtime from this repo to the folder
 # Omarchy loads the plugin from (default: ~/.config/omarchy/plugins/<id>), then
 # restarts the shell. Use it when the repo lives outside that folder.
-# The destination's settings.json (your configuration) is never touched.
+# Your configuration lives outside it (~/.config/omarchy/coverchy.json); a
+# settings.json left there by older versions is never touched.
 # Usage: tools/deploy.sh [destination] [--no-restart]
 set -euo pipefail
 

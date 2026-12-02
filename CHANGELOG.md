@@ -5,6 +5,10 @@
 - New settings window in the style of Sleeve's preferences: a section sidebar
   (Tema, Carátula, Texto, Posición, Ayuda), titled cards, tiles with icons, a
   font size slider and a switch for the progress bar. Same options as before.
+- Changing a setting no longer closes the settings window. The configuration
+  moved to `~/.config/omarchy/coverchy.json`: writing it inside the plugin
+  folder made the shell reload the whole plugin. An existing `settings.json`
+  is copied over the first time.
 
 ## 1.2.0
 

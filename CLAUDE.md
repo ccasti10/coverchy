@@ -34,7 +34,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `Controls.qml` | Prev / play-pause / next row, shared by all themes |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` / `Tile` / `SliderRow` / `SwitchRow` components (pure view; emits `changed(key, value)`) |
-| `settings.json` | User config, watched live and rewritten by the settings window |
+| `~/.config/omarchy/coverchy.json` | User config (outside the repo and the plugin folder), watched live and rewritten by the settings window. Older `settings.json` in the plugin folder is migrated once |
 | `tools/diagnose.sh` | Prints the Markdown diagnostics report for issues |
 | `test/mpris-player-model.test.js` | Node tests for `MprisPlayerModel.js` |
 
@@ -70,7 +70,7 @@ To add a theme: copy the closest existing theme file, add its id to
 `VALID_THEMES` in `MprisPlayerModel.js`, to `themeFile` in `Coverchy.qml`, to
 the theme tiles in `SettingsPanel.qml` (with a `ThemeIcon` drawing), add a test and document it.
 
-## Config keys (`settings.json`)
+## Config keys (`coverchy.json`)
 
 `layer` (overlay|background), `corner`, `margin`, `monitor`, `size`
 (s|m|l|xl or 100-400), `theme`, `textAlign` (left|center|right), `fontFamily`,
@@ -101,6 +101,10 @@ defaults in `parseConfig`; never trust the file's content.
 - **Artwork goes through `SizedImage`** (`import qs.Ui`), never a plain
   `Image`: it bounds the decode to the drawn size (marketplace review requirement).
 - **MultiEffect masks** need the mask item to have `layer.enabled: true`.
+- **Never write inside the plugin folder at runtime.** The shell watches it
+  with `inotifywait` and reloads the whole plugin on any write (only `.git`
+  and `__pycache__` are ignored), which closes the settings window. That is why
+  the config lives in `~/.config/omarchy/coverchy.json`.
 - The settings window is a separate, centered overlay window and a transparent top-layer
   window catches clicks outside it to close it.
 
@@ -109,8 +113,8 @@ defaults in `parseConfig`; never trust the file's content.
 The source repo is `~/Developer/02-myprojects/omarchy/coverchy`. The shell loads
 a runtime copy from `~/.config/omarchy/plugins/io.github.ccasti10.coverchy/`
 (QML and JS only, no docs, tests or `.git`), which `tools/deploy.sh` rebuilds.
-Never edit the copy: the next deploy overwrites it. Its `settings.json` is the
-user's real configuration and the deploy never touches it. If the repo is
+Never edit the copy: the next deploy overwrites it. The user's configuration is
+not there but in `~/.config/omarchy/coverchy.json`. If the repo is
 cloned straight into the plugin folder (as `omarchy plugin add` does), skip the
 deploy and just run `omarchy restart shell`.
 
