@@ -1,18 +1,20 @@
 import QtQuick
 import qs.Commons
 
-// Hover-revealed prev / play-pause / next row. Reusable by any future theme
-// that follows the same contract (shown/playing/canNext/canPrev in, three
-// Requested() signals out).
+// Hover-revealed prev / play-pause / next row. Loaded by a theme with
+// setSource(url, { theme: root, hover: <its HoverHandler> }); reads the
+// theme's playing/canNext/canPrev and calls its Requested() signals.
 Item {
   id: root
-  property bool shown: false
-  property bool playing: false
-  property bool canNext: false
-  property bool canPrev: false
-  signal playPauseRequested()
-  signal nextRequested()
-  signal previousRequested()
+  property Item theme: null
+  property HoverHandler hover: null
+  readonly property bool shown: root.hover.hovered
+  readonly property bool playing: root.theme.playing
+  readonly property bool canNext: root.theme.canNext
+  readonly property bool canPrev: root.theme.canPrev
+  function playPauseRequested() { root.theme.playPauseRequested() }
+  function nextRequested() { root.theme.nextRequested() }
+  function previousRequested() { root.theme.previousRequested() }
 
   readonly property color ink: "#f5ead6"
 

@@ -2,15 +2,18 @@ import QtQuick
 import qs.Commons
 
 // Speaker icon + slider for the player's own volume (MPRIS Volume).
-// Hover-revealed like Controls.qml: shown/volume/supported in,
-// volumeRequested(value 0..1) out. Click the speaker to mute / restore,
-// click or drag the track to set the level, wheel over it to nudge it.
+// Hover-revealed and loaded like Controls.qml (theme + hover); reads the
+// theme's volume/volumeSupported and calls its volumeRequested(value 0..1).
+// Click the speaker to mute / restore, click or drag the track to set the
+// level, wheel over it to nudge it.
 Item {
   id: root
-  property bool shown: false
-  property real volume: 1
-  property bool supported: false
-  signal volumeRequested(real value)
+  property Item theme: null
+  property HoverHandler hover: null
+  readonly property bool shown: root.hover.hovered
+  readonly property real volume: root.theme.volume
+  readonly property bool supported: root.theme.volumeSupported
+  function volumeRequested(value) { root.theme.volumeRequested(value) }
 
   readonly property color ink: "#f5ead6"
   property real restoreVolume: 0.6

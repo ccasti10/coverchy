@@ -30,6 +30,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `CoverTheme.qml` | Theme `cover`: cover art only |
 | `CdTheme.qml` | Theme `cd`: compact disc printed with the art (static) |
 | `CassetteTheme.qml` | Theme `cassette`: classic cassette, art on the paper label, reels spin |
+| `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes |
 | `Controls.qml` | Prev / play-pause / next row, shared by all themes |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings card (pure view; emits `changed(key, value)`) |
@@ -49,6 +50,18 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 - `readonly property Item inputItem` (the window's input mask: only this area
   takes clicks, the transparent padding is click-through)
 - `implicitWidth` / `implicitHeight` (the window sizes itself from them)
+- `inkColor` (text color, read by `TrackInfo.qml`)
+
+The shared parts take the theme itself and read the contract from it, so a
+theme passes one object instead of binding each property:
+
+```qml
+Loader { Component.onCompleted: setSource(Qt.resolvedUrl("TrackInfo.qml"), { theme: root }) }
+Loader { Component.onCompleted: setSource(Qt.resolvedUrl("Controls.qml"), { theme: root, hover: sleeveHover }) }
+```
+
+`setSource` with initial properties (not `source:` plus `Binding`) so `theme`
+is set before the loaded file's bindings first run.
 
 `discSize` is the side of the square cover (or the record's diameter for
 `vinyl-disc`). `size` in settings is `s|m|l|xl` = 140/200/280/360 px.

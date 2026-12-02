@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Internal: the title / artist / progress bar block is one shared file
+  (`TrackInfo.qml`), and `Controls.qml` / `VolumeControl.qml` read the theme
+  directly. About 1000 duplicated lines removed from the six themes; no
+  visible change.
+
 ## 1.1.1
 
 - Cover art is now decoded at the size it is drawn (Omarchy's `SizedImage`)

@@ -1,0 +1,152 @@
+import QtQuick
+import qs.Commons
+
+// Title, artist and seekable progress bar under the art. Shared by every
+// theme: loaded with setSource(url, { theme: root }) and reads the theme
+// contract (title, artist, position, length, canSeek, showProgress, textAlign,
+// fontFamily, fontSize, discSize, inkColor) straight from `theme`, calling its
+// openPlayerRequested() / seekRequested() signals.
+Column {
+  id: root
+  property Item theme: null
+
+  readonly property int hAlign: root.theme.textAlign === "left" ? Text.AlignLeft : root.theme.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
+  readonly property string textFamily: root.theme.fontFamily !== "" ? root.theme.fontFamily : Style.font.family
+  readonly property int bodySize: root.theme.fontSize > 0 ? root.theme.fontSize : Style.font.body
+  readonly property int captionSize: root.theme.fontSize > 0 ? Math.max(8, Math.round(root.theme.fontSize * 0.83)) : Style.font.caption
+
+  function formatTime(secs) {
+    var s = Math.max(0, Math.floor(secs || 0))
+    var m = Math.floor(s / 60)
+    var r = s % 60
+    return m + ":" + (r < 10 ? "0" : "") + r
+  }
+
+  spacing: 6
+
+  Column {
+    width: root.theme.discSize
+    spacing: 1
+
+    Text {
+      textFormat: Text.PlainText
+      width: parent.width
+      horizontalAlignment: root.hAlign
+      text: root.theme.title !== "" ? root.theme.title : "Sin reproducción"
+      font.underline: titleArea.containsMouse
+      MouseArea {
+        id: titleArea
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.theme.openPlayerRequested()
+      }
+      color: root.theme.inkColor
+      font.bold: true
+      font.family: root.textFamily
+      font.pixelSize: root.bodySize
+      elide: Text.ElideRight
+      maximumLineCount: 1
+    }
+
+    Text {
+      textFormat: Text.PlainText
+      width: parent.width
+      horizontalAlignment: root.hAlign
+      text: root.theme.artist
+      color: root.theme.inkColor
+      opacity: 0.75
+      font.family: root.textFamily
+      font.pixelSize: root.captionSize
+      elide: Text.ElideRight
+      maximumLineCount: 1
+      visible: root.theme.artist !== ""
+    }
+  }
+
+  Item {
+    id: progress
+    width: root.theme.discSize
+    height: 16
+    visible: root.theme.showProgress && root.theme.length > 0
+    readonly property real fraction: root.theme.length > 0 ? Math.min(1, Math.max(0, root.theme.position / root.theme.length)) : 0
+    property bool dragging: false
+    property real dragFraction: 0
+    readonly property real shown: dragging ? dragFraction : fraction
+
+    Text {
+      textFormat: Text.PlainText
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      text: root.formatTime(progress.shown * root.theme.length)
+      color: root.theme.inkColor
+      opacity: 0.7
+      font.family: root.textFamily
+      font.pixelSize: root.captionSize - 2
+    }
+
+    Text {
+      textFormat: Text.PlainText
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      text: root.formatTime(root.theme.length)
+      color: root.theme.inkColor
+      opacity: 0.7
+      font.family: root.textFamily
+      font.pixelSize: root.captionSize - 2
+    }
+
+    Item {
+      id: track
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.leftMargin: 28
+      anchors.rightMargin: 28
+      anchors.verticalCenter: parent.verticalCenter
+      height: 14
+
+      Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width
+        height: 3
+        radius: 1.5
+        color: Qt.alpha(root.theme.inkColor, 0.22)
+      }
+
+      Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width * progress.shown
+        height: 3
+        radius: 1.5
+        color: root.theme.inkColor
+      }
+
+      Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        x: parent.width * progress.shown - width / 2
+        width: 8
+        height: 8
+        radius: 4
+        color: root.theme.inkColor
+        visible: root.theme.canSeek && (barArea.containsMouse || progress.dragging)
+      }
+
+      MouseArea {
+        id: barArea
+        anchors.fill: parent
+        hoverEnabled: true
+        enabled: root.theme.canSeek
+        cursorShape: root.theme.canSeek ? Qt.PointingHandCursor : Qt.ArrowCursor
+        function fractionAt(x) { return Math.min(1, Math.max(0, x / width)) }
+        onPressed: (mouse) => { progress.dragging = true; progress.dragFraction = fractionAt(mouse.x) }
+        onPositionChanged: (mouse) => { if (progress.dragging) progress.dragFraction = fractionAt(mouse.x) }
+        onReleased: {
+          progress.dragging = false
+          root.theme.seekRequested(progress.dragFraction * root.theme.length)
+        }
+        onCanceled: progress.dragging = false
+      }
+    }
+  }
+}
