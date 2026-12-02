@@ -28,16 +28,18 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   icon and slider for the player's own volume.
 - **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
 - **Left-click the title** to bring the player's window forward.
-- **Right-click settings card**: theme, size (S/M/L/XL), text alignment, font and
-  font size, progress bar on/off, screen corner and layer (above windows or as
-  wallpaper). Changes apply live.
-- **Report a problem** from the card: *Informar issue* copies a diagnostics
+- **Right-click settings window**, in the style of Sleeve's preferences: a
+  sidebar with *Tema* (theme, cassette stripe color), *Carátula* (size
+  S/M/L/XL), *Texto* (alignment, font, font size, progress bar on/off),
+  *Posición* (screen corner, above windows or as wallpaper) and *Ayuda*.
+  Changes apply live.
+- **Report a problem** from *Ayuda*: *Informar issue* copies a diagnostics
   report ready to paste into a GitHub issue (no track titles, no personal data).
 - **Light on resources**: it runs inside the shell (no extra process), decodes
   the cover at the size it is drawn, and only polls the player while it plays.
 
 <p align="center">
-  <img src="docs/screenshots/settings-card.png" alt="Settings card" height="480">
+  <img src="docs/screenshots/settings-card.png" alt="Settings window" height="360">
   <img src="docs/screenshots/hover.png" alt="Controls shown on hover" height="300">
 </p>
 
@@ -66,8 +68,8 @@ Update later with `omarchy plugin update io.github.ccasti10.coverchy`. To remove
 | Hover the cover | Shows the controls and the volume slider |
 | Left-click the title | Brings the player's window forward |
 | Click / drag the progress bar | Seeks |
-| Right-click the widget | Opens the settings card |
-| Click outside the card, or its ✕ | Closes it |
+| Right-click the widget | Opens the settings window |
+| Click outside the window, or its ✕ | Closes it |
 
 A paused player that still has track info (a paused browser tab, paused Spotify)
 counts as media, so the widget stays visible. In *overlay* mode it only takes
@@ -75,7 +77,7 @@ clicks over its own content; the transparent space around it lets clicks through
 
 ## Settings
 
-Everything is available in the settings card. The values live in `settings.json`
+Everything is available in the settings window. The values live in `settings.json`
 inside the plugin folder (created on first change; see `settings.example.json`)
 and are applied live when the file changes:
 

@@ -306,19 +306,11 @@ Item {
     screen: root.targetScreen
     visible: root.settingsOpen && root.targetScreen !== null
     color: "transparent"
-    implicitWidth: 280
-    implicitHeight: settingsLoader.item ? settingsLoader.item.implicitHeight : 300
+    implicitWidth: settingsLoader.item ? settingsLoader.item.implicitWidth : 720
+    implicitHeight: settingsLoader.item ? settingsLoader.item.implicitHeight : 520
 
-    anchors.top: root.anchorTop
-    anchors.bottom: root.anchorBottom
-    anchors.left: root.anchorLeft
-    anchors.right: root.anchorRight
-
-    // Sit next to the widget, on the side facing the screen's middle.
-    margins.top: root.anchorTop ? root.config.margin + panel.implicitHeight + 12 : 0
-    margins.bottom: root.anchorBottom ? root.config.margin + panel.implicitHeight + 12 : 0
-    margins.left: root.anchorLeft ? root.config.margin : 0
-    margins.right: root.anchorRight ? root.config.margin : 0
+    // No anchors: the layer shell centers the window on the screen, away from
+    // the widget in its corner.
 
     WlrLayershell.namespace: "coverchy-settings"
     WlrLayershell.layer: WlrLayer.Overlay

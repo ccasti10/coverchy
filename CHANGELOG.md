@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New settings window in the style of Sleeve's preferences: a section sidebar
+  (Tema, Carátula, Texto, Posición, Ayuda), titled cards, tiles with icons, a
+  font size slider and a switch for the progress bar. Same options as before.
+
 ## 1.2.0
 
 - Internal: the title / artist / progress bar block is one shared file

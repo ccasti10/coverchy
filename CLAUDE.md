@@ -8,7 +8,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 ## When an issue arrives
 
 1. Read the issue's **diagnostics block** (output of `tools/diagnose.sh`, or the
-   "Informar issue" button in the settings card). It has the version, the
+   "Informar issue" button in the settings window, section *Ayuda*). It has the version, the
    user's `settings.json`, tool versions, running MPRIS players and log lines.
 2. Reproduce with the same `settings.json` (see "Verifying" below).
 3. Fix the smallest thing that explains the report. Add or extend a test in
@@ -22,7 +22,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | File | Role |
 |---|---|
 | `manifest.json` | Plugin metadata, `kinds: ["service"]`, entry point `Coverchy.qml` |
-| `Coverchy.qml` | The service. MPRIS player selection, config load/save, the three windows (widget, settings card, click-outside catcher) |
+| `Coverchy.qml` | The service. MPRIS player selection, config load/save, the three windows (widget, settings window, click-outside catcher) |
 | `MprisPlayerModel.js` | Pure logic (no Quickshell types): `defaultConfig`, `parseConfig`, player selection, art URL sanitizing, screen picking. Tested with Node |
 | `VinylTheme.qml` | Theme `vinyl`: sleeve + record peeking out of its right side |
 | `VinylUpTheme.qml` | Theme `vinyl-up`: record rising out of the sleeve's top, art as label, accent ring |
@@ -33,8 +33,8 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes |
 | `Controls.qml` | Prev / play-pause / next row, shared by all themes |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
-| `SettingsPanel.qml` | Right-click settings card (pure view; emits `changed(key, value)`) |
-| `settings.json` | User config, watched live and rewritten by the settings card |
+| `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` / `Tile` / `SliderRow` / `SwitchRow` components (pure view; emits `changed(key, value)`) |
+| `settings.json` | User config, watched live and rewritten by the settings window |
 | `tools/diagnose.sh` | Prints the Markdown diagnostics report for issues |
 | `test/mpris-player-model.test.js` | Node tests for `MprisPlayerModel.js` |
 
@@ -68,7 +68,7 @@ is set before the loaded file's bindings first run.
 
 To add a theme: copy the closest existing theme file, add its id to
 `VALID_THEMES` in `MprisPlayerModel.js`, to `themeFile` in `Coverchy.qml`, to
-the "Tema" chips in `SettingsPanel.qml`, add a test and document it.
+the theme tiles in `SettingsPanel.qml` (with a `ThemeIcon` drawing), add a test and document it.
 
 ## Config keys (`settings.json`)
 
@@ -82,7 +82,7 @@ defaults in `parseConfig`; never trust the file's content.
 - **No implicit QML types between files** of a third-party plugin: use
   `Loader { source: Qt.resolvedUrl("File.qml") }` + `Binding` + `Connections`.
 - **Do not name a property `layer`** on an `Item` (clashes with the FINAL
-  `Item.layer`). The settings card uses `layerMode`.
+  `Item.layer`). The settings window uses `layerMode`.
 - **Code changes need `omarchy restart shell`.** `rescanPlugins` does not reload
   code of a service plugin that already loaded once. Editing `settings.json`
   does apply live.
@@ -101,7 +101,7 @@ defaults in `parseConfig`; never trust the file's content.
 - **Artwork goes through `SizedImage`** (`import qs.Ui`), never a plain
   `Image`: it bounds the decode to the drawn size (marketplace review requirement).
 - **MultiEffect masks** need the mask item to have `layer.enabled: true`.
-- The settings card is a separate overlay window and a transparent top-layer
+- The settings window is a separate, centered overlay window and a transparent top-layer
   window catches clicks outside it to close it.
 
 ## Where things live
@@ -126,8 +126,10 @@ grim /tmp/shot.png                          # screenshot, then crop the bottom-r
 Move the cursor to test hover (a few small steps are needed for the shell to
 see the motion): `hyprctl dispatch "hl.dsp.cursor.move({x=3290,y=1250})"`.
 There is no tool here to synthesize clicks, so clicks must be tested by the
-user. To check the settings card without a click, temporarily default
-`settingsOpen` to `true` in `Coverchy.qml` and revert it.
+user. To check the settings window without a click, set `settingsOpen` to `true`
+in the deployed `Coverchy.qml` (and `section` in `SettingsPanel.qml` for another
+section), restart the shell, capture only the centered window (it is opaque),
+then run `tools/deploy.sh` to put the real files back.
 
 Do not commit the user's own `settings.json` changes together with code.
 
