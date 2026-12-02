@@ -90,8 +90,8 @@ defaults in `parseConfig`; never trust the file's content.
   panel for one beat (`layerRebuild`) so a new surface is created on the new layer.
 - **Input mask:** `mask: Region { item: inputItem }` must point at the real
   content item, not the Loader that fills the window, or the corner is dead.
-- **MprisPlayer.position is not pushed.** A 500 ms timer calls `positionChanged()`
-  while playing.
+- **MprisPlayer.position is not pushed.** A 1 s timer calls `positionChanged()`
+  while playing (the time shown has 1 s resolution).
 - **Player selection is sticky** (`stickyKey` by `dbusName`) so play/pause does
   not jump to another paused player.
 - **`data:` cover URIs are rejected** by `sanitizeArtUrl` by design (only

@@ -36,7 +36,7 @@ end
 
 section "Recent log lines"
 journalctl --user -n 1500 --no-pager 2>/dev/null \
-  | grep -i "coverchy\|VinylTheme\|VinylUpTheme\|VinylDiscTheme\|CoverTheme\|SettingsPanel" \
+  | grep -i "coverchy" \
   | grep -v "is outside of the config folder\|Local plugin changed" \
   | sed -E 's/^[^ ]+ [0-9]+ [0-9:]+ [^ ]+ //' \
   | tail -30 | grep . || echo "(no relevant lines)"

@@ -4,9 +4,6 @@ import qs.Commons
 import qs.Ui
 
 // Carátula theme: just the square cover art, no record.
-// Rotation is a plain per-frame accumulator (same idiom as Musica's own
-// wave-motion timer), not a QML Animation — that way pausing and resuming
-// continue from the current angle instead of snapping back to 0.
 Item {
   id: root
   property string title: ""

@@ -153,7 +153,7 @@ Item {
   readonly property bool canSeek: root.activePlayer !== null && !!root.activePlayer.canSeek && root.activePlayer.positionSupported
 
   Timer {
-    interval: 500
+    interval: 1000
     repeat: true
     running: root.playing && panel.visible
     onTriggered: { if (root.activePlayer) root.activePlayer.positionChanged() }
