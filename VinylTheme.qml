@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Ui
 
 // Vinilo theme: cover art as the center label of a spinning record.
 // Rotation is a plain per-frame accumulator (same idiom as Musica's own
@@ -241,11 +242,11 @@ Item {
         visible: !root.hasArt || artImage.status !== Image.Ready
       }
 
-      Image {
+      SizedImage {
         id: artImage
         anchors.fill: parent
-        source: root.artUrl
-        fillMode: Image.PreserveAspectCrop
+        url: root.artUrl
+        crop: true
         asynchronous: true
         visible: root.hasArt && status === Image.Ready
       }

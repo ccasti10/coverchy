@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Ui
 
 // CD theme: a compact disc whose printed face is the album art. A silver
 // rim, a clear plastic hub with the spindle hole and a faint rainbow sheen sell
@@ -118,11 +119,11 @@ Item {
       }
 
       // Printed face: the album art over the whole disc.
-      Image {
+      SizedImage {
         id: faceArt
         anchors.fill: parent
-        source: root.artUrl
-        fillMode: Image.PreserveAspectCrop
+        url: root.artUrl
+        crop: true
         asynchronous: true
         visible: root.hasArt && status === Image.Ready
         layer.enabled: true

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Ui
 
 // Vinilo arriba theme: square sleeve with the record rising out of its top
 // edge; the album art is also the record's center label.
@@ -202,11 +203,11 @@ Item {
           visible: !root.hasArt || labelArt.status !== Image.Ready
         }
 
-        Image {
+        SizedImage {
           id: labelArt
           anchors.fill: parent
-          source: root.artUrl
-          fillMode: Image.PreserveAspectCrop
+          url: root.artUrl
+          crop: true
           asynchronous: true
           visible: root.hasArt && status === Image.Ready
           layer.enabled: true
@@ -278,11 +279,11 @@ Item {
         visible: !root.hasArt || artImage.status !== Image.Ready
       }
 
-      Image {
+      SizedImage {
         id: artImage
         anchors.fill: parent
-        source: root.artUrl
-        fillMode: Image.PreserveAspectCrop
+        url: root.artUrl
+        crop: true
         asynchronous: true
         visible: root.hasArt && status === Image.Ready
       }

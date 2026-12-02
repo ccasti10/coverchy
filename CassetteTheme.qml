@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import qs.Commons
+import qs.Ui
 
 // Cassette theme: a classic compact cassette. The album art fills the top band
 // of the paper label; the tape window sits inside the label, as on a real
@@ -162,10 +163,10 @@ Item {
           color: Qt.darker(root.paperColor, 1.2)
           clip: true
 
-          Image {
+          SizedImage {
             anchors.fill: parent
-            source: root.artUrl
-            fillMode: Image.PreserveAspectCrop
+            url: root.artUrl
+            crop: true
             verticalAlignment: Image.AlignTop
             asynchronous: true
             visible: root.hasArt && status === Image.Ready

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Cover art is now decoded at the size it is drawn (Omarchy's `SizedImage`)
+  instead of at the file's full resolution, so a large cover no longer holds a
+  full-size bitmap in the shell's memory. Requested in the marketplace review.
+
 ## 1.1.0
 
 - New themes `cd` (a still compact disc printed with the cover art) and `cassette`

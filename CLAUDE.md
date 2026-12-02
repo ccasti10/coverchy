@@ -85,6 +85,8 @@ defaults in `parseConfig`; never trust the file's content.
   `file://` and `https://`). mpv-mpris therefore shows no cover.
 - **Hover over buttons:** use `HoverHandler`, not a `MouseArea`, so hover stays
   true while the pointer is over child buttons.
+- **Artwork goes through `SizedImage`** (`import qs.Ui`), never a plain
+  `Image`: it bounds the decode to the drawn size (marketplace review requirement).
 - **MultiEffect masks** need the mask item to have `layer.enabled: true`.
 - The settings card is a separate overlay window and a transparent top-layer
   window catches clicks outside it to close it.
