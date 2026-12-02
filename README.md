@@ -30,7 +30,7 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
 - **Left-click the title** to bring the player's window forward.
 - **Right-click settings window**, in the style of Sleeve's preferences: a
   sidebar with *Tema* (theme, cassette stripe color), *Carátula* (size
-  S/M/L/XL), *Texto* (alignment, font, font size, progress bar on/off),
+  S/M/L/XL or 64-320 px, shadow level, dim while paused), *Texto* (alignment, font, font size, progress bar on/off),
   *Posición* (screen corner, above windows or as wallpaper) and *Ayuda*.
   Changes apply live.
 - **Report a problem** from *Ayuda*: *Informar issue* copies a diagnostics
@@ -86,12 +86,14 @@ over automatically the first time.
 | Key | Values | Default |
 |---|---|---|
 | `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"`, `"cd"`, `"cassette"` | `"vinyl"` |
-| `size` | `"s"` (140 px), `"m"` (200), `"l"` (280), `"xl"` (360) or a number 100-400: side of the cover | `"m"` |
+| `size` | `"s"` (140 px), `"m"` (200), `"l"` (280), `"xl"` (320) or a number 64-320: side of the cover | `"m"` |
 | `textAlign` | `"left"`, `"center"`, `"right"` | `"center"` |
 | `fontFamily` | an installed font family, `""` = the system font | `""` |
 | `fontSize` | title size in px (8-32), `0` = shell default; artist and time scale with it | `0` |
 | `showProgress` | `true` / `false` | `true` |
 | `accentColor` | `"#rrggbb"`: color of the *cassette* label stripe | `"#d9482b"` |
+| `shadow` | `"none"`, `"subtle"`, `"regular"` or `"deep"` | `"regular"` |
+| `dimWhenPaused` | `true` fades the widget while paused (full again on hover) | `false` |
 | `corner` | `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"` | `"bottom-right"` |
 | `margin` | pixels from the screen edge (0-200) | `24` |
 | `monitor` | a screen name from `hyprctl monitors`, `""` = first screen | `""` |

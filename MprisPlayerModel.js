@@ -2,17 +2,20 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b" }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
-// of it scales along). A plain number of pixels (100-400) is still accepted.
-const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 360 }
+// of it scales along). A plain number of pixels is clamped to 64-320.
+const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 320 }
+const MIN_SIZE = 64
+const MAX_SIZE = 320
 
 const VALID_LAYERS = ["overlay", "background"]
 const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover", "cd", "cassette"]
 const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
+const VALID_SHADOWS = ["none", "subtle", "regular", "deep"]
 
 function parseConfig(rawText) {
   const cfg = defaultConfig()
@@ -39,9 +42,11 @@ function parseConfig(rawText) {
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)
   if (typeof parsed.size === "string" && SIZE_PRESETS[parsed.size.trim().toLowerCase()] !== undefined) {
     cfg.size = SIZE_PRESETS[parsed.size.trim().toLowerCase()]
-  } else if (typeof parsed.size === "number" && parsed.size >= 100 && parsed.size <= 400) {
-    cfg.size = parsed.size
+  } else if (typeof parsed.size === "number" && isFinite(parsed.size)) {
+    cfg.size = Math.max(MIN_SIZE, Math.min(MAX_SIZE, Math.round(parsed.size)))
   }
+  if (VALID_SHADOWS.indexOf(parsed.shadow) !== -1) cfg.shadow = parsed.shadow
+  if (typeof parsed.dimWhenPaused === "boolean") cfg.dimWhenPaused = parsed.dimWhenPaused
 
   return cfg
 }

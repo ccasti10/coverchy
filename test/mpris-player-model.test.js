@@ -20,7 +20,9 @@ run("defaultConfig returns the expected shape", () => {
     fontFamily: "",
     fontSize: 0,
     showProgress: true,
-    accentColor: "#d9482b"
+    accentColor: "#d9482b",
+    shadow: "regular",
+    dimWhenPaused: false
   })
 })
 
@@ -59,10 +61,11 @@ run("parseConfig rejects an invalid corner and keeps the default", () => {
   assert.strictEqual(cfg.corner, "bottom-right")
 })
 
-run("parseConfig clamps size to the 100-400 range by ignoring out-of-range values", () => {
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 50 })).size, 200)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 9999 })).size, 200)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 300 })).size, 300)
+run("parseConfig clamps a numeric size to 64-320 and rounds it", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 50 })).size, 64)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 400 })).size, 320)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 300.4 })).size, 300)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: NaN })).size, 200)
 })
 
 run("hasMetadata is true only when title or artist is present", () => {
@@ -137,7 +140,7 @@ run("parseConfig maps named sizes s/m/l/xl (case-insensitive) to pixels", () => 
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "s" })).size, 140)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "M" })).size, 200)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "l" })).size, 280)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: " XL " })).size, 360)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: " XL " })).size, 320)
 })
 
 run("parseConfig ignores an unknown named size", () => {
@@ -190,4 +193,14 @@ run("parseConfig ignores out-of-range fontSize and over-long fontFamily", () => 
 run("parseConfig accepts a boolean showProgress and ignores other types", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ showProgress: false })).showProgress, false)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ showProgress: "no" })).showProgress, true)
+})
+
+run("parseConfig accepts the four shadow levels and ignores others", () => {
+  for (const level of ["none", "subtle", "regular", "deep"]) assert.strictEqual(Model.parseConfig(JSON.stringify({ shadow: level })).shadow, level)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ shadow: "huge" })).shadow, "regular")
+})
+
+run("parseConfig accepts a boolean dimWhenPaused and ignores other types", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ dimWhenPaused: true })).dimWhenPaused, true)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ dimWhenPaused: "yes" })).dimWhenPaused, false)
 })

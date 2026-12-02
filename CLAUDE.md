@@ -44,7 +44,8 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 (`themeFile` picks the file from `config.theme`). It must expose:
 
 - inputs: `title artist album artUrl playing canNext canPrev position length
-  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize accentColor`
+  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize accentColor
+  shadowStrength` (0 none, 0.5, 1 = the theme's own shadow, 1.6; multiplies its shadow opacity)
 - signals: `playPauseRequested nextRequested previousRequested settingsRequested
   seekRequested(real) volumeRequested(real) openPlayerRequested`
 - `readonly property Item inputItem` (the window's input mask: only this area
@@ -64,7 +65,7 @@ Loader { Component.onCompleted: setSource(Qt.resolvedUrl("Controls.qml"), { them
 is set before the loaded file's bindings first run.
 
 `discSize` is the side of the square cover (or the record's diameter for
-`vinyl-disc`). `size` in settings is `s|m|l|xl` = 140/200/280/360 px.
+`vinyl-disc`). `size` in settings is `s|m|l|xl` = 140/200/280/320 px or 64-320.
 
 To add a theme: copy the closest existing theme file, add its id to
 `VALID_THEMES` in `MprisPlayerModel.js`, to `themeFile` in `Coverchy.qml`, to
@@ -73,8 +74,10 @@ the theme tiles in `SettingsPanel.qml` (with a `ThemeIcon` drawing), add a test 
 ## Config keys (`coverchy.json`)
 
 `layer` (overlay|background), `corner`, `margin`, `monitor`, `size`
-(s|m|l|xl or 100-400), `theme`, `textAlign` (left|center|right), `fontFamily`,
-`fontSize` (8-32, 0 = default), `showProgress`, `accentColor` (`#rrggbb`, used by the cassette stripe). Invalid values fall back to the
+(s|m|l|xl or 64-320, clamped), `theme`, `textAlign` (left|center|right), `fontFamily`,
+`fontSize` (8-32, 0 = default), `showProgress`, `accentColor` (`#rrggbb`, used by the cassette stripe), `shadow`
+(none|subtle|regular|deep), `dimWhenPaused` (bool; `Coverchy.qml` fades the
+whole theme Loader, not the theme). Invalid values fall back to the
 defaults in `parseConfig`; never trust the file's content.
 
 ## Gotchas (learned the hard way)

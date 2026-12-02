@@ -12,6 +12,10 @@
 - The settings window is tall enough for every section, scrolls only when it
   has to (so a click with a tiny drag is not lost), the font size slider keeps
   its drag, and the font list opens on the font in use.
+- *Carátula* section: a size slider (64-320 px) next to S/M/L/XL, four shadow
+  levels (`shadow`) and *Atenuar al pausar* (`dimWhenPaused`). XL is now
+  320 px (was 360); numeric sizes outside 64-320 are clamped instead of
+  ignored. On small artwork the controls shrink and the volume bar hides.
 
 ## 1.2.0
 

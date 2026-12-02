@@ -25,6 +25,8 @@ Item {
   property bool canNext: false
   property bool canPrev: false
   property int discSize: 200
+  // 0 = no shadow, 1 = the theme's own shadow; scales its opacity.
+  property real shadowStrength: 1
   property string accentColor: "#d9482b"
 
   signal playPauseRequested()
@@ -80,10 +82,10 @@ Item {
       y: 0
       layer.enabled: true
       layer.effect: MultiEffect {
-        shadowEnabled: true
+        shadowEnabled: root.shadowStrength > 0
         shadowColor: "#000000"
-        shadowOpacity: 0.4
-        shadowBlur: 0.8
+        shadowOpacity: Math.min(1, 0.4 * root.shadowStrength)
+        shadowBlur: root.shadowStrength > 1 ? 1 : 0.8
         shadowHorizontalOffset: 0
         shadowVerticalOffset: 0
       }

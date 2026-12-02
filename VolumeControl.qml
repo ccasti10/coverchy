@@ -10,7 +10,8 @@ Item {
   id: root
   property Item theme: null
   property HoverHandler hover: null
-  readonly property bool shown: root.hover.hovered
+  // No room for it next to the controls on small artwork.
+  readonly property bool shown: root.hover.hovered && root.theme.discSize >= 120
   readonly property real volume: root.theme.volume
   readonly property bool supported: root.theme.volumeSupported
   function volumeRequested(value) { root.theme.volumeRequested(value) }

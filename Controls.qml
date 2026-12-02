@@ -21,7 +21,8 @@ Item {
   implicitWidth: row.implicitWidth
   implicitHeight: 44
   opacity: shown ? 1 : 0
-  scale: shown ? 1 : 0.97
+  // Shrink the row on small artwork (64 px minimum) so it stays inside it.
+  scale: (shown ? 1 : 0.97) * Math.min(1, root.theme.discSize / 150)
   visible: opacity > 0.01
 
   Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }

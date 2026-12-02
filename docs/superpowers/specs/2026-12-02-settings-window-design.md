@@ -102,3 +102,19 @@ Colors reuse the panel's existing palette.
 5. Fade artwork when paused.
 6. Condition (age, distress, blemishes): hardest, may need shaders.
 7. Protection (outer / inner / both): meaning to confirm with the user first.
+
+## Delivery 2: Carátula (done 2026-12-02)
+
+Scope chosen by the user: size slider from 64 to 320 px, shadow, dim when
+paused. Corner radius on the sleeves was dropped by the user.
+
+- `size`: slider 64-320 next to the S/M/L/XL tiles; numbers are clamped.
+  Builder's call: XL becomes 320 so every preset fits the slider.
+- `shadow`: none / subtle / regular / deep. Each theme keeps the shape of its
+  shadow; the level scales its opacity (0, 0.5, 1, 1.6) and deep blurs more.
+  `regular` is today's look, so updating changes nothing.
+- `dimWhenPaused` (default off): the widget fades to 40 % while paused and
+  comes back on hover. Builder's call: the whole widget fades, not only the
+  art, because it is one place (`Coverchy.qml`) for all six themes.
+- Builder's call: under 150 px the controls row shrinks, under 120 px the
+  volume bar hides, so 64 px stays usable.

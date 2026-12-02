@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import qs.Commons
 
 // Settings window opened with a right click on the widget, laid out like
@@ -18,6 +19,9 @@ Item {
   property bool diagnosticsCopied: false
   property string corner: "bottom-right"
   property string layerMode: "overlay"
+  property int sizePx: 200
+  property string shadow: "regular"
+  property bool dimWhenPaused: false
 
   signal changed(string key, var value)
   signal closeRequested()
@@ -230,6 +234,67 @@ Item {
                 }
               }
             }
+          }
+
+          SliderRow {
+            width: sizeCard.innerWidth
+            label: "Píxeles"
+            minimum: 64
+            maximum: 320
+            value: root.sizePx
+            onMoved: (value) => root.changed("size", value)
+          }
+        }
+
+        Card {
+          id: shadowCard
+          title: "Sombra"
+          visible: root.section === "artwork"
+          Row {
+            spacing: root.gap
+            Repeater {
+              model: [
+                { value: "none", label: "Ninguna", strength: 0 },
+                { value: "subtle", label: "Sutil", strength: 0.5 },
+                { value: "regular", label: "Normal", strength: 1 },
+                { value: "deep", label: "Profunda", strength: 1.6 }
+              ]
+              delegate: Tile {
+                required property var modelData
+                width: root.tileWidth(shadowCard.innerWidth, 4)
+                label: modelData.label
+                selected: root.shadow === modelData.value
+                onClicked: root.changed("shadow", modelData.value)
+                // A small square drawn with the shadow this level gives.
+                Rectangle {
+                  anchors.centerIn: parent
+                  width: 24
+                  height: 24
+                  radius: 3
+                  color: root.ink
+                  layer.enabled: true
+                  layer.effect: MultiEffect {
+                    shadowEnabled: modelData.strength > 0
+                    shadowColor: "#000000"
+                    shadowOpacity: Math.min(1, 0.5 * modelData.strength)
+                    shadowBlur: modelData.strength > 1 ? 1 : 0.8
+                    shadowVerticalOffset: 3
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        Card {
+          id: dimCard
+          title: "Pausa"
+          visible: root.section === "artwork"
+          SwitchRow {
+            width: dimCard.innerWidth
+            label: "Atenuar al pausar"
+            checked: root.dimWhenPaused
+            onToggled: (checked) => root.changed("dimWhenPaused", checked)
           }
         }
 

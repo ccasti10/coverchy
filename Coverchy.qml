@@ -75,7 +75,7 @@ Item {
 
   readonly property string sizeName: {
     var s = root.config.size
-    return s === 140 ? "s" : s === 200 ? "m" : s === 280 ? "l" : s === 360 ? "xl" : ""
+    return s === 140 ? "s" : s === 200 ? "m" : s === 280 ? "l" : s === 320 ? "xl" : ""
   }
 
   function saveSetting(key, value) {
@@ -90,7 +90,9 @@ Item {
       fontFamily: root.config.fontFamily,
       fontSize: root.config.fontSize,
       showProgress: root.config.showProgress,
-      accentColor: root.config.accentColor
+      accentColor: root.config.accentColor,
+      shadow: root.config.shadow,
+      dimWhenPaused: root.config.dimWhenPaused
     }
     next[key] = value
     settingsFile.setText(JSON.stringify(next, null, 2) + "\n")
@@ -254,6 +256,11 @@ Item {
       id: themeLoader
       anchors.fill: parent
       source: Qt.resolvedUrl(root.themeFile)
+      // "Atenuar al pausar": fade while paused, back to full on hover so the
+      // controls stay readable.
+      opacity: root.config.dimWhenPaused && !root.playing && !widgetHover.hovered ? 0.4 : 1
+      Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+      HoverHandler { id: widgetHover }
     }
 
     Binding { target: themeLoader.item; property: "title"; value: root.title; when: themeLoader.status === Loader.Ready }
@@ -274,6 +281,7 @@ Item {
     Binding { target: themeLoader.item; property: "canPrev"; value: root.canPrev; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "discSize"; value: root.config.size; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "accentColor"; value: root.config.accentColor; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "shadowStrength"; value: ({ none: 0, subtle: 0.5, regular: 1, deep: 1.6 })[root.config.shadow]; when: themeLoader.status === Loader.Ready }
 
     Connections {
       target: themeLoader.item
@@ -350,6 +358,9 @@ Item {
     Binding { target: settingsLoader.item; property: "accentColor"; value: root.config.accentColor; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "layerMode"; value: root.config.layer; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "sizePx"; value: root.config.size; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "shadow"; value: root.config.shadow; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "dimWhenPaused"; value: root.config.dimWhenPaused; when: settingsLoader.status === Loader.Ready }
 
     Connections {
       target: settingsLoader.item
