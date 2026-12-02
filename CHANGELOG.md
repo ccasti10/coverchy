@@ -8,6 +8,8 @@
   visible change.
 - The record and cassette reels spin with a pausable `NumberAnimation`
   (vsync-paced, no JavaScript per frame) instead of a 16 ms timer.
+- Slower spin: one turn every 5 s (was 1.8 s) for the records and the
+  cassette reels.
 - The playback position is polled once a second instead of twice (the time
   shown has 1 s resolution).
 - `tools/diagnose.sh` now includes log lines from every Coverchy file (the CD

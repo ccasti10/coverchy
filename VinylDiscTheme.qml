@@ -67,13 +67,13 @@ Item {
   implicitWidth: stageWidth + 48
   implicitHeight: content.implicitHeight + 24
 
-  // One full turn every 1800ms (33 RPM record). Paused rather than stopped,
-  // so play resumes from the current angle instead of snapping back to 0.
+  // One full turn every 5 s (calmer than a real 33 RPM record). Paused
+  // rather than stopped, so play resumes from the current angle.
   property real spinAngle: 0
   NumberAnimation on spinAngle {
     from: 0
     to: 360
-    duration: 1800
+    duration: 5000
     loops: Animation.Infinite
     paused: !root.playing
   }
