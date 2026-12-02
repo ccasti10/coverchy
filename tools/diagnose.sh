@@ -12,7 +12,7 @@ echo "## Coverchy diagnostics"
 
 section "Plugin"
 grep -E '"(id|version)"' "$dir/manifest.json" 2>&1
-git -C "$dir" log -1 --format='commit %h %s (%cd)' --date=short 2>&1
+git -C "$dir" log -1 --format='commit %h %s (%cd)' --date=short 2>/dev/null || echo "(not a git checkout)"
 end
 
 section "settings.json"

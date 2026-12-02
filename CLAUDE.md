@@ -104,11 +104,21 @@ defaults in `parseConfig`; never trust the file's content.
 - The settings card is a separate overlay window and a transparent top-layer
   window catches clicks outside it to close it.
 
+## Where things live
+
+The source repo is `~/Developer/02-myprojects/omarchy/coverchy`. The shell loads
+a runtime copy from `~/.config/omarchy/plugins/io.github.ccasti10.coverchy/`
+(QML and JS only, no docs, tests or `.git`), which `tools/deploy.sh` rebuilds.
+Never edit the copy: the next deploy overwrites it. Its `settings.json` is the
+user's real configuration and the deploy never touches it. If the repo is
+cloned straight into the plugin folder (as `omarchy plugin add` does), skip the
+deploy and just run `omarchy restart shell`.
+
 ## Verifying a change
 
 ```sh
 node test/mpris-player-model.test.js        # logic tests
-omarchy restart shell                       # load code changes
+tools/deploy.sh                             # copy runtime files to the plugin folder + restart the shell
 journalctl --user --since "-20s" --no-pager | grep -i "coverchy\|Theme.qml\|SettingsPanel"
 grim /tmp/shot.png                          # screenshot, then crop the bottom-right
 ```

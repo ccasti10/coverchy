@@ -120,7 +120,8 @@ node test/mpris-player-model.test.js
 ```
 
 After changing code, run `omarchy restart shell` (editing `settings.json` applies
-live).
+live). If your clone is not inside the plugin folder, `tools/deploy.sh` copies the
+runtime files there and restarts the shell for you.
 
 ## License
 

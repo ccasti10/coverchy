@@ -28,8 +28,8 @@ gh pr create                                # or open the PR from GitHub
 ```
 
 To try your copy in the shell, install it as the plugin folder:
-`~/.config/omarchy/plugins/io.github.ccasti10.coverchy/` (clone or symlink there), then
-`omarchy restart shell` after code changes. The maintainer reviews the pull
+`~/.config/omarchy/plugins/io.github.ccasti10.coverchy/` (clone or symlink there, or keep your clone elsewhere and run
+`tools/deploy.sh`), then `omarchy restart shell` after code changes. The maintainer reviews the pull
 request and may ask for changes.
 
 ## 3. What a good pull request has
