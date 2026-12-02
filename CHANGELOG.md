@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - Internal: the title / artist / progress bar block is one shared file
   (`TrackInfo.qml`), and `Controls.qml` / `VolumeControl.qml` read the theme
