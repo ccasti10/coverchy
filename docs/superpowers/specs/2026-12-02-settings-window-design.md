@@ -54,7 +54,7 @@ tested and pushed to `main` before the next starts.
 
 ## Design
 
-Window: about 720 x 520 px, overlay layer, centered on the target screen (no
+Window: 720 x 700 px (first 520; raised after the user found the Texto section cut off with the font list open), overlay layer, centered on the target screen (no
 anchors, so it does not cover a widget in a corner). Closed with the close button
 or a click outside, as today (the transparent catcher window stays).
 

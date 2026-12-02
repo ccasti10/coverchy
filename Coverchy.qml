@@ -323,7 +323,7 @@ Item {
     visible: root.settingsOpen && root.targetScreen !== null
     color: "transparent"
     implicitWidth: settingsLoader.item ? settingsLoader.item.implicitWidth : 720
-    implicitHeight: settingsLoader.item ? settingsLoader.item.implicitHeight : 520
+    implicitHeight: settingsLoader.item ? settingsLoader.item.implicitHeight : 700
 
     // No anchors: the layer shell centers the window on the screen, away from
     // the widget in its corner.

@@ -63,8 +63,10 @@ Item {
     return ""
   }
 
+  // Tall enough for the longest section (Texto with the font list open), so
+  // the page normally needs no scrolling.
   implicitWidth: 720
-  implicitHeight: 520
+  implicitHeight: 700
 
   Rectangle {
     id: frame
@@ -121,6 +123,10 @@ Item {
       contentWidth: width
       contentHeight: page.implicitHeight + 40
       flickableDirection: Flickable.VerticalFlick
+      // Only scroll when the page does not fit: otherwise a small drag while
+      // clicking would scroll it and swallow the click, and the wheel at the
+      // end of the font list would move the whole page.
+      interactive: contentHeight > height
       clip: true
       boundsBehavior: Flickable.StopAtBounds
 
@@ -277,6 +283,8 @@ Item {
               model: root.fontFamilies
               clip: true
               boundsBehavior: Flickable.StopAtBounds
+              // Open the list on the font in use.
+              onVisibleChanged: if (visible) positionViewAtIndex(Math.max(0, root.fontFamilies.indexOf(root.fontFamily)), ListView.Center)
               delegate: Rectangle {
                 required property string modelData
                 width: ListView.view.width
@@ -662,6 +670,7 @@ Item {
       MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
+        preventStealing: true
         function valueAt(x) {
           var f = Math.max(0, Math.min(1, x / width))
           var v = slider.minimum + f * (slider.maximum - slider.minimum)

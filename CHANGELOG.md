@@ -9,6 +9,9 @@
   moved to `~/.config/omarchy/coverchy.json`: writing it inside the plugin
   folder made the shell reload the whole plugin. An existing `settings.json`
   is copied over the first time.
+- The settings window is tall enough for every section, scrolls only when it
+  has to (so a click with a tiny drag is not lost), the font size slider keeps
+  its drag, and the font list opens on the font in use.
 
 ## 1.2.0
 
