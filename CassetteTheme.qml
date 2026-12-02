@@ -7,9 +7,8 @@ import qs.Ui
 // Cassette theme: a classic compact cassette. The album art fills the top band
 // of the paper label; the tape window sits inside the label, as on a real
 // tape. The tape pack on each reel follows the song's progress (the left reel
-// empties while the right one fills), and the reels turn while playing, using
-// the same per-frame accumulator as the disc themes so pausing keeps the
-// angle. The label stripe takes `accentColor`.
+// empties while the right one fills), and the reels turn while playing (the
+// same pausable spin as the disc themes). The label stripe takes `accentColor`.
 Item {
   id: root
   property string title: ""
@@ -64,13 +63,15 @@ Item {
   implicitWidth: stageWidth + 48
   implicitHeight: content.implicitHeight + 24
 
+  // One full turn every 1800ms (33 RPM record). Paused rather than stopped,
+  // so play resumes from the current angle instead of snapping back to 0.
   property real spinAngle: 0
-  Timer {
-    interval: 16
-    running: root.playing
-    repeat: true
-    // One full turn every 1800ms (33 RPM record).
-    onTriggered: root.spinAngle = (root.spinAngle + 16 * 360 / 1800) % 360
+  NumberAnimation on spinAngle {
+    from: 0
+    to: 360
+    duration: 1800
+    loops: Animation.Infinite
+    paused: !root.playing
   }
 
   MouseArea {

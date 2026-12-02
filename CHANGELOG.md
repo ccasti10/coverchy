@@ -6,6 +6,8 @@
   (`TrackInfo.qml`), and `Controls.qml` / `VolumeControl.qml` read the theme
   directly. About 1000 duplicated lines removed from the six themes; no
   visible change.
+- The record and cassette reels spin with a pausable `NumberAnimation`
+  (vsync-paced, no JavaScript per frame) instead of a 16 ms timer.
 
 ## 1.1.1
 

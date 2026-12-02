@@ -4,9 +4,6 @@ import qs.Commons
 import qs.Ui
 
 // Vinilo theme: cover art as the center label of a spinning record.
-// Rotation is a plain per-frame accumulator (same idiom as Musica's own
-// wave-motion timer), not a QML Animation — that way pausing and resuming
-// continue from the current angle instead of snapping back to 0.
 Item {
   id: root
   property string title: ""
@@ -69,13 +66,15 @@ Item {
   implicitWidth: stageWidth + 48
   implicitHeight: content.implicitHeight + 24
 
+  // One full turn every 1800ms (33 RPM record). Paused rather than stopped,
+  // so play resumes from the current angle instead of snapping back to 0.
   property real spinAngle: 0
-  Timer {
-    interval: 16
-    running: root.playing
-    repeat: true
-    // One full turn every 1800ms (33 RPM record).
-    onTriggered: root.spinAngle = (root.spinAngle + 16 * 360 / 1800) % 360
+  NumberAnimation on spinAngle {
+    from: 0
+    to: 360
+    duration: 1800
+    loops: Animation.Infinite
+    paused: !root.playing
   }
 
   MouseArea {
