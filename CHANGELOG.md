@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - New settings window in the style of Sleeve's preferences: a section sidebar
   (Tema, Carátula, Texto, Posición, Ayuda), titled cards, tiles with icons, a
