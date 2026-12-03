@@ -95,7 +95,11 @@ Item {
       dimWhenPaused: root.config.dimWhenPaused
     }
     next[key] = value
-    settingsFile.setText(JSON.stringify(next, null, 2) + "\n")
+    var text = JSON.stringify(next, null, 2) + "\n"
+    // Apply now instead of waiting for the file watcher: on quick clicks it
+    // can miss the last write and leave the widget on an older value.
+    root.applyConfig(MprisPlayerModel.parseConfig(text))
+    settingsFile.setText(text)
   }
 
   Timer {
@@ -109,6 +113,8 @@ Item {
     path: root.configPath
     watchChanges: true
     printErrors: false
+    // Synchronous writes, so a reload never reads the value before the last click.
+    blockWrites: true
     onLoaded: root.applyConfig(MprisPlayerModel.parseConfig(text()))
     onLoadFailed: legacySettingsFile.path = root.legacyConfigPath
     onFileChanged: reload()

@@ -16,6 +16,9 @@
   levels (`shadow`) and *Atenuar al pausar* (`dimWhenPaused`). XL is now
   320 px (was 360); numeric sizes outside 64-320 are clamped instead of
   ignored. On small artwork the controls shrink and the volume bar hides.
+- Quick clicks in the settings window no longer get lost: a change applies to
+  the widget right away instead of waiting for the file watcher, which could
+  miss the last write and leave the widget on an older value.
 
 ## 1.2.0
 
