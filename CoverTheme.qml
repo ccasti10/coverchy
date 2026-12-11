@@ -39,7 +39,8 @@ Item {
   // Classic pressing palette: solid matte-black vinyl, a large cream label,
   // and a light spindle dot — a plain black record, not a colored one.
   readonly property color discColor: "#120f0d"
-  readonly property color inkColor: "#f5ead6"
+  // Text color (TrackInfo.qml); Coverchy.qml binds it from colorMode.
+  property color inkColor: "#f5ead6"
   readonly property color labelColor: "#ece4d3"
   readonly property color labelInkColor: "#3a322b"
   readonly property color ringColor: "#3ee0a0"
@@ -103,7 +104,7 @@ Item {
         anchors.centerIn: parent
         text: "󰝚"
         font.pixelSize: sleeve.width * 0.4
-        color: root.inkColor
+        color: "#f5ead6"
         opacity: 0.4
         visible: !root.hasArt || artImage.status !== Image.Ready
       }

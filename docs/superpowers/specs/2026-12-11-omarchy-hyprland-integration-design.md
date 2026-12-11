@@ -137,7 +137,10 @@ Invalid values fall back to the defaults in `parseConfig`.
   `Color.accent`. Update the contract in `CLAUDE.md`.
 - `SettingsPanel.qml` palette in `"omarchy"` mode: `bg` `Color.popups.background`,
   `ink` `Color.popups.text`, `accent` `Color.accent`, `accentInk`
-  `Color.background`, border `Color.popups.border`.
+  `Color.background`. Borders stay `Qt.alpha(ink, …)`, so they follow the
+  ink. Implemented in step 6; the *Paleta* card comes in step 7.
+- The record grooves, gloss and placeholder glyph keep a fixed `#f5ead6`:
+  a dark theme foreground on the black record would hide them.
 - Section *Tema*: card **Paleta** (Clásica / Omarchy).
 - Section *Posición*: **Monitor** (Primero, Monitor activo, each screen),
   **Margen** (slider 0-200 + chip "Gap de Omarchy" = `Style.gapsOut`),

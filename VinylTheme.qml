@@ -39,7 +39,8 @@ Item {
   // Classic pressing palette: solid matte-black vinyl, a large cream label,
   // and a light spindle dot — a plain black record, not a colored one.
   readonly property color discColor: "#120f0d"
-  readonly property color inkColor: "#f5ead6"
+  // Text color (TrackInfo.qml); Coverchy.qml binds it from colorMode.
+  property color inkColor: "#f5ead6"
   readonly property color labelColor: "#ece4d3"
   readonly property color labelInkColor: "#3a322b"
 
@@ -142,7 +143,7 @@ Item {
           radius: width / 2
           color: "transparent"
           border.width: 1
-          border.color: Qt.alpha(root.inkColor, index % 3 === 0 ? 0.16 : 0.07)
+          border.color: Qt.alpha("#f5ead6", index % 3 === 0 ? 0.16 : 0.07)
         }
       }
 
@@ -153,7 +154,7 @@ Item {
         opacity: 0.14
         gradient: Gradient {
           GradientStop { position: 0.0; color: "transparent" }
-          GradientStop { position: 0.42; color: Qt.alpha(root.inkColor, 0.55) }
+          GradientStop { position: 0.42; color: Qt.alpha("#f5ead6", 0.55) }
           GradientStop { position: 0.58; color: "transparent" }
           GradientStop { position: 1.0; color: "transparent" }
         }
@@ -227,7 +228,7 @@ Item {
         anchors.centerIn: parent
         text: "󰝚"
         font.pixelSize: sleeve.width * 0.4
-        color: root.inkColor
+        color: "#f5ead6"
         opacity: 0.4
         visible: !root.hasArt || artImage.status !== Image.Ready
       }

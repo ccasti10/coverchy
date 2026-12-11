@@ -92,6 +92,7 @@ over automatically the first time.
 | `fontSize` | title size in px (8-32), `0` = shell default; artist and time scale with it | `0` |
 | `showProgress` | `true` / `false` | `true` |
 | `accentColor` | `"#rrggbb"`: color of the *cassette* label stripe | `"#d9482b"` |
+| `colorMode` | `"classic"` (Sleeve's warm palette) or `"omarchy"`: text, the *cassette* stripe and the settings window follow the current Omarchy theme, live | `"classic"` |
 | `shadow` | `"none"`, `"subtle"`, `"regular"` or `"deep"` | `"regular"` |
 | `dimWhenPaused` | `true` fades the widget while paused (full again on hover) | `false` |
 | `corner` | `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"` | `"bottom-right"` |

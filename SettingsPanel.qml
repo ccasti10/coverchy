@@ -42,10 +42,14 @@ Item {
     return out
   }
 
-  readonly property color bg: "#1b1714"
-  readonly property color ink: "#f5ead6"
-  readonly property color accent: "#ece4d3"
-  readonly property color accentInk: "#2a231d"
+  // "classic": Sleeve's warm palette; "omarchy": the current Omarchy theme's
+  // popup colors, live.
+  property string colorMode: "classic"
+  readonly property bool omarchyColors: colorMode === "omarchy"
+  readonly property color bg: omarchyColors ? Color.popups.background : "#1b1714"
+  readonly property color ink: omarchyColors ? Color.popups.text : "#f5ead6"
+  readonly property color accent: omarchyColors ? Color.accent : "#ece4d3"
+  readonly property color accentInk: omarchyColors ? Color.background : "#2a231d"
   readonly property int sidebarWidth: 176
   readonly property int gap: 10
 

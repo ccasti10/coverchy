@@ -82,6 +82,11 @@ Item {
     onTriggered: root.diagnosticsCopied = false
   }
 
+  // colorMode "omarchy": text and accent follow the current Omarchy theme live.
+  readonly property bool omarchyColors: root.config.colorMode === "omarchy"
+  readonly property color inkColor: root.omarchyColors ? Color.foreground : "#f5ead6"
+  readonly property string accentColor: root.omarchyColors ? String(Color.accent) : root.config.accentColor
+
   readonly property string sizeName: {
     var s = root.config.size
     return s === 140 ? "s" : s === 200 ? "m" : s === 280 ? "l" : s === 320 ? "xl" : ""
@@ -365,7 +370,8 @@ Item {
     Binding { target: themeLoader.item; property: "canNext"; value: root.canNext; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "canPrev"; value: root.canPrev; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "discSize"; value: root.config.size; when: themeLoader.status === Loader.Ready }
-    Binding { target: themeLoader.item; property: "accentColor"; value: root.config.accentColor; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "accentColor"; value: root.accentColor; when: themeLoader.status === Loader.Ready }
+    Binding { target: themeLoader.item; property: "inkColor"; value: root.inkColor; when: themeLoader.status === Loader.Ready }
     Binding { target: themeLoader.item; property: "shadowStrength"; value: ({ none: 0, subtle: 0.5, regular: 1, deep: 1.6 })[root.config.shadow]; when: themeLoader.status === Loader.Ready }
 
     Connections {
@@ -441,6 +447,7 @@ Item {
     Binding { target: settingsLoader.item; property: "showProgress"; value: root.config.showProgress; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "fontSize"; value: root.config.fontSize; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "accentColor"; value: root.config.accentColor; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "colorMode"; value: root.config.colorMode; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "corner"; value: root.config.corner; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "layerMode"; value: root.config.layer; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "sizePx"; value: root.config.size; when: settingsLoader.status === Loader.Ready }

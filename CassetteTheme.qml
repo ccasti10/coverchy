@@ -42,7 +42,8 @@ Item {
   signal seekRequested(real seconds)
 
   readonly property bool hasArt: root.artUrl !== ""
-  readonly property color inkColor: "#f5ead6"
+  // Text color (TrackInfo.qml); Coverchy.qml binds it from colorMode.
+  property color inkColor: "#f5ead6"
   readonly property color shellColor: "#2b2931"
   readonly property color shellEdgeColor: "#4c4955"
   readonly property color paperColor: "#eee5d0"

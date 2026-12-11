@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, colorMode: "classic" }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -16,6 +16,7 @@ const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover", "cd", "cassett
 const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 const VALID_SHADOWS = ["none", "subtle", "regular", "deep"]
+const VALID_COLOR_MODES = ["classic", "omarchy"]
 
 // The theme after `theme` in VALID_THEMES, wrapping around (IPC cycleTheme).
 function nextTheme(theme) {
@@ -53,6 +54,7 @@ function parseConfig(rawText) {
   if (VALID_SHADOWS.indexOf(parsed.shadow) !== -1) cfg.shadow = parsed.shadow
   if (typeof parsed.dimWhenPaused === "boolean") cfg.dimWhenPaused = parsed.dimWhenPaused
   if (typeof parsed.avoidBar === "boolean") cfg.avoidBar = parsed.avoidBar
+  if (VALID_COLOR_MODES.indexOf(parsed.colorMode) !== -1) cfg.colorMode = parsed.colorMode
   if (typeof parsed.hideInFullscreen === "boolean") cfg.hideInFullscreen = parsed.hideInFullscreen
 
   return cfg

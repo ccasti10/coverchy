@@ -51,7 +51,10 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 - `readonly property Item inputItem` (the window's input mask: only this area
   takes clicks, the transparent padding is click-through)
 - `implicitWidth` / `implicitHeight` (the window sizes itself from them)
-- `inkColor` (text color, read by `TrackInfo.qml`)
+- `inkColor` (text color, read by `TrackInfo.qml`): a plain `property`, bound
+  by `Coverchy.qml` (`#f5ead6`, or `Color.foreground` with `colorMode:
+  "omarchy"`). The record, sleeve and placeholder glyph keep a fixed
+  `#f5ead6`: they are dark whatever the palette.
 
 The shared parts take the theme itself and read the contract from it, so a
 theme passes one object instead of binding each property:
@@ -76,6 +79,7 @@ the theme tiles in `SettingsPanel.qml` (with a `ThemeIcon` drawing), add a test 
 `layer` (overlay|background), `corner`, `margin`, `monitor` (name, `focused` = Hyprland's
 focused monitor, frozen while the settings window is open, or `""` = first), `avoidBar`
 (bool; `ExclusionMode.Normal` vs `Ignore`, so the compositor clears the bar),
+`colorMode` (classic|omarchy; ink, accent and the settings window palette),
 `hideInFullscreen` (bool, overlay only; `isFullscreenOnScreen` ports Omarchy's
 `BarModel.fullscreenOn`, fed by Hyprland raw events), `size`
 (s|m|l|xl or 64-320, clamped), `theme`, `textAlign` (left|center|right), `fontFamily`,

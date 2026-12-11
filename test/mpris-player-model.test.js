@@ -24,7 +24,8 @@ run("defaultConfig returns the expected shape", () => {
     shadow: "regular",
     dimWhenPaused: false,
     avoidBar: true,
-    hideInFullscreen: true
+    hideInFullscreen: true,
+    colorMode: "classic"
   })
 })
 
@@ -192,6 +193,11 @@ run("findPlayerWindowAddress finds the player's Hyprland window", () => {
   assert.strictEqual(Model.findPlayerWindowAddress(undefined, "spotify", ""), "")
   // an address that is not hex never reaches the dispatch
   assert.strictEqual(Model.findPlayerWindowAddress([{ address: "0x1\" })", appId: "mpv" }], "mpv", ""), "")
+})
+
+run("parseConfig accepts the two color modes and ignores others", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ colorMode: "omarchy" })).colorMode, "omarchy")
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ colorMode: "neon" })).colorMode, "classic")
 })
 
 run("pickScreen returns null when there are no screens", () => {

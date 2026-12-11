@@ -19,6 +19,9 @@
   on another workspace or ignores the MPRIS *Raise* request: Coverchy finds
   the window in Hyprland by the player's name and focuses it. Also available
   as `omarchy-shell coverchy openPlayer`.
+- `"colorMode": "omarchy"` makes the text, the *cassette* stripe and the
+  settings window follow the current Omarchy theme, and change with it. The
+  default `"classic"` keeps the warm Sleeve palette.
 - Saving from the settings window keeps keys it does not show (such as
   `avoidBar` and `hideInFullscreen`) instead of resetting them.
 
