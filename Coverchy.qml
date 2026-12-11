@@ -54,6 +54,11 @@ Item {
 
   property bool settingsOpen: false
 
+  // Locking the session closes the settings window, and it cannot be opened
+  // while locked, so it is not waiting there after unlocking.
+  readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
+  onSessionLockedChanged: if (root.sessionLocked) root.settingsOpen = false
+
   // "Informar issue": runs tools/diagnose.sh and puts the report on the
   // clipboard, ready to paste into a GitHub issue.
   readonly property string diagnoseScript: root.pluginDir + "/tools/diagnose.sh"
@@ -338,7 +343,7 @@ Item {
       function onSeekRequested(seconds) { root.seekTo(seconds) }
       function onVolumeRequested(value) { root.setVolume(value) }
       function onOpenPlayerRequested() { root.openPlayer() }
-      function onSettingsRequested() { root.settingsOpen = !root.settingsOpen }
+      function onSettingsRequested() { root.settingsOpen = !root.settingsOpen && !root.sessionLocked }
     }
   }
 

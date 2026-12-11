@@ -10,6 +10,8 @@
 - On the overlay layer the widget hides while a fullscreen window covers its
   screen, so it no longer shows over games and videos (`hideInFullscreen`, on
   by default; maximized windows do not count).
+- Locking the session closes the settings window, so it is not left open
+  after unlocking, and it cannot be opened while the session is locked.
 
 ## 1.3.0
 
