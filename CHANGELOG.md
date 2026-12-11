@@ -7,6 +7,9 @@
   old behavior).
 - `"monitor": "focused"` follows the monitor that has Hyprland's focus. It
   stays put while the settings window is open.
+- On the overlay layer the widget hides while a fullscreen window covers its
+  screen, so it no longer shows over games and videos (`hideInFullscreen`, on
+  by default; maximized windows do not count).
 
 ## 1.3.0
 

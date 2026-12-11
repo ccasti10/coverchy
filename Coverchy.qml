@@ -215,6 +215,36 @@ Item {
   Component.onCompleted: root.followedMonitor = root.hyprFocusedMonitor
 
   readonly property var targetScreen: MprisPlayerModel.pickScreen(Quickshell.screens, root.config.monitor, root.followedMonitor)
+  // hideInFullscreen: Hyprland 0.56 drops top layers under a fullscreen window
+  // but lifts them back on some events, so the overlay widget hides itself.
+  readonly property bool targetFullscreen: {
+    var screen = root.targetScreen
+    var monitor = screen ? Hyprland.monitorFor(screen) : null
+    var workspace = monitor ? monitor.activeWorkspace : null
+    var ipc = monitor ? monitor.lastIpcObject : null
+    var special = ipc ? ipc.specialWorkspace : null
+    return !!workspace && !!ipc && MprisPlayerModel.isFullscreenOnScreen(Hyprland.toplevels.values,
+      workspace.id, workspace.hasFullscreen, special && special.name ? special.name : null,
+      { x: ipc.x, y: ipc.y, width: screen.width, height: screen.height })
+  }
+  readonly property bool fullscreenBlocked: root.config.hideInFullscreen && root.config.layer === "overlay" && root.targetFullscreen
+
+  // Hyprland's toplevel and workspace snapshots do not follow fullscreen on
+  // their own (same refresh as Omarchy's bar).
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      var name = event ? String(event.name) : ""
+      if (name === "fullscreen" || name === "activewindowv2" || name === "moveworkspacev2") {
+        Hyprland.refreshToplevels()
+        Hyprland.refreshWorkspaces()
+      } else if (name === "activespecial") {
+        Hyprland.refreshMonitors()
+        Hyprland.refreshToplevels()
+      }
+    }
+  }
+
   readonly property bool anchorTop: root.config.corner.indexOf("top") !== -1
   readonly property bool anchorBottom: root.config.corner.indexOf("bottom") !== -1
   readonly property bool anchorLeft: root.config.corner.indexOf("left") !== -1
@@ -239,7 +269,7 @@ Item {
   PanelWindow {
     id: panel
     screen: root.targetScreen
-    visible: root.configReady && root.hasMedia && root.targetScreen !== null
+    visible: root.configReady && root.hasMedia && root.targetScreen !== null && !root.fullscreenBlocked
     color: "transparent"
     implicitWidth: themeLoader.item ? themeLoader.item.implicitWidth : root.config.size + 48
     implicitHeight: themeLoader.item ? themeLoader.item.implicitHeight : root.config.size + 132

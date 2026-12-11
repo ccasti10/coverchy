@@ -23,7 +23,8 @@ run("defaultConfig returns the expected shape", () => {
     accentColor: "#d9482b",
     shadow: "regular",
     dimWhenPaused: false,
-    avoidBar: true
+    avoidBar: true,
+    hideInFullscreen: true
   })
 })
 
@@ -130,6 +131,34 @@ run("pickScreen follows the focused monitor for \"focused\"", () => {
 run("parseConfig reads avoidBar as a boolean only", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ avoidBar: false })).avoidBar, false)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ avoidBar: "no" })).avoidBar, true)
+})
+
+run("isFullscreenOnScreen detects a true fullscreen window covering the screen", () => {
+  const screen = { x: 0, y: 0, width: 3440, height: 1440 }
+  const win = (ws, fullscreen, at, size) => ({ workspace: ws, lastIpcObject: { fullscreen: fullscreen, at: at, size: size } })
+  const ws1 = { id: 1, name: "1" }
+  const full = win(ws1, 2, [0, 0], [3440, 1440])
+  assert.strictEqual(Model.isFullscreenOnScreen([full], 1, true, null, screen), true)
+  // maximize (bit 1) is not fullscreen
+  assert.strictEqual(Model.isFullscreenOnScreen([win(ws1, 1, [0, 0], [3440, 1440])], 1, true, null, screen), false)
+  // another workspace, or the workspace says it has none
+  assert.strictEqual(Model.isFullscreenOnScreen([full], 2, true, null, screen), false)
+  assert.strictEqual(Model.isFullscreenOnScreen([full], 1, false, null, screen), false)
+  // fullscreen on another monitor does not cover this one
+  assert.strictEqual(Model.isFullscreenOnScreen([full], 1, true, null, { x: 3440, y: 0, width: 1920, height: 1080 }), false)
+  // 1 px rounding tolerance at fractional scales
+  assert.strictEqual(Model.isFullscreenOnScreen([win(ws1, 2, [1, 1], [3438, 1438])], 1, true, null, screen), true)
+  // a special workspace shown above: only its windows count
+  const special = { id: -98, name: "special:scratch" }
+  assert.strictEqual(Model.isFullscreenOnScreen([full], 1, true, "special:scratch", screen), false)
+  assert.strictEqual(Model.isFullscreenOnScreen([win(special, 2, [0, 0], [3440, 1440])], 1, false, "special:scratch", screen), true)
+  assert.strictEqual(Model.isFullscreenOnScreen(undefined, 1, true, null, screen), false)
+  assert.strictEqual(Model.isFullscreenOnScreen([full], 1, true, null, null), false)
+})
+
+run("parseConfig reads hideInFullscreen as a boolean only", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ hideInFullscreen: false })).hideInFullscreen, false)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ hideInFullscreen: 0 })).hideInFullscreen, true)
 })
 
 run("pickScreen returns null when there are no screens", () => {

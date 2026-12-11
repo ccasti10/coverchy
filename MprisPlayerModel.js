@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -48,6 +48,7 @@ function parseConfig(rawText) {
   if (VALID_SHADOWS.indexOf(parsed.shadow) !== -1) cfg.shadow = parsed.shadow
   if (typeof parsed.dimWhenPaused === "boolean") cfg.dimWhenPaused = parsed.dimWhenPaused
   if (typeof parsed.avoidBar === "boolean") cfg.avoidBar = parsed.avoidBar
+  if (typeof parsed.hideInFullscreen === "boolean") cfg.hideInFullscreen = parsed.hideInFullscreen
 
   return cfg
 }
@@ -101,6 +102,28 @@ function pickScreen(screens, monitorName, focusedName) {
   return list.length > 0 ? list[0] : null
 }
 
+// Port of Omarchy's BarModel.fullscreenOn: whether a true fullscreen window
+// (fullscreen bit 2, not maximize) covers the screen on the active workspace,
+// or on the special workspace shown above it. screen: { x, y, width, height }.
+function isFullscreenOnScreen(toplevels, workspaceId, hasFullscreen, specialWorkspaceName, screen) {
+  if (!screen || (!specialWorkspaceName && !hasFullscreen)) return false
+  const list = toList(toplevels)
+  for (let i = 0; i < list.length; i++) {
+    const toplevel = list[i]
+    if (!toplevel || !toplevel.workspace) continue
+    if (specialWorkspaceName) {
+      if (toplevel.workspace.name !== specialWorkspaceName) continue
+    } else if (toplevel.workspace.id !== workspaceId) continue
+    const ipc = toplevel.lastIpcObject
+    if (!ipc || (Number(ipc.fullscreen) & 2) === 0 || !ipc.at || !ipc.size) continue
+    // IPC geometry rounds logical pixels at fractional scales.
+    if (ipc.at[0] <= screen.x + 1 && ipc.at[1] <= screen.y + 1
+        && ipc.at[0] + ipc.size[0] >= screen.x + screen.width - 1
+        && ipc.at[1] + ipc.size[1] >= screen.y + screen.height - 1) return true
+  }
+  return false
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     defaultConfig: defaultConfig,
@@ -108,6 +131,7 @@ if (typeof module !== "undefined") {
     hasMetadata: hasMetadata,
     selectActivePlayer: selectActivePlayer,
     sanitizeArtUrl: sanitizeArtUrl,
-    pickScreen: pickScreen
+    pickScreen: pickScreen,
+    isFullscreenOnScreen: isFullscreenOnScreen
   }
 }
