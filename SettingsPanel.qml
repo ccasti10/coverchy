@@ -78,6 +78,7 @@ Item {
     { id: "artwork", label: "Carátula", icon: 0xF02E9 },
     { id: "text", label: "Texto", icon: 0xF0B34 },
     { id: "position", label: "Posición", icon: 0xF004C },
+    { id: "display", label: "Pantalla", icon: 0xF0379 },
     { id: "shortcuts", label: "Atajos", icon: 0xF030C },
     { id: "help", label: "Ayuda", icon: 0xF02D7 }
   ]
@@ -477,27 +478,6 @@ Item {
         }
 
         Card {
-          id: monitorCard
-          title: "Monitor"
-          visible: root.section === "position"
-          Grid {
-            columns: 3
-            spacing: root.gap
-            Repeater {
-              model: [{ value: "", label: "Primero" }, { value: "focused", label: "Monitor activo" }].concat(root.screens.map(function (name) { return { value: name, label: name } }))
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(monitorCard.innerWidth, 3)
-                label: modelData.label
-                icon: root.glyph(0xF0379)
-                selected: root.monitor === modelData.value
-                onClicked: root.changed("monitor", modelData.value)
-              }
-            }
-          }
-        }
-
-        Card {
           id: marginCard
           title: "Margen"
           visible: root.section === "position"
@@ -516,10 +496,32 @@ Item {
           }
         }
 
+        // ── Pantalla ──────────────────────────────────────────
+        Card {
+          id: monitorCard
+          title: "Monitor"
+          visible: root.section === "display"
+          Grid {
+            columns: 3
+            spacing: root.gap
+            Repeater {
+              model: [{ value: "", label: "Primero" }, { value: "focused", label: "Monitor activo" }].concat(root.screens.map(function (name) { return { value: name, label: name } }))
+              delegate: Tile {
+                required property var modelData
+                width: root.tileWidth(monitorCard.innerWidth, 3)
+                label: modelData.label
+                icon: root.glyph(0xF0379)
+                selected: root.monitor === modelData.value
+                onClicked: root.changed("monitor", modelData.value)
+              }
+            }
+          }
+        }
+
         Card {
           id: integrationCard
           title: "Integración"
-          visible: root.section === "position"
+          visible: root.section === "display"
           SwitchRow {
             width: integrationCard.innerWidth
             label: "Evitar la barra de Omarchy"
@@ -537,7 +539,7 @@ Item {
             width: integrationCard.innerWidth
             wrapMode: Text.WordWrap
             visible: root.layerMode !== "overlay"
-            text: "Se oculta solo en la capa «Sobre ventanas»."
+            text: "Ocultar en pantalla completa solo actúa con la capa «Sobre ventanas» (sección Posición)."
             color: root.ink
             opacity: 0.6
             font.pixelSize: Style.font.caption

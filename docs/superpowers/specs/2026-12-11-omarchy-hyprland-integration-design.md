@@ -140,10 +140,11 @@ Invalid values fall back to the defaults in `parseConfig`.
   ink. The *Paleta* and *Color de la franja* cards are gone.
 - The record grooves, gloss and placeholder glyph keep a fixed `#f5ead6`:
   a dark theme foreground on the black record would hide them.
-- Section *Posición*: **Monitor** (Primero, Monitor activo, each screen),
-  **Margen** (slider 0-200 + chip "Gap de Omarchy" = `Style.gapsOut`),
-  **Integración** (switches "Evitar la barra de Omarchy", "Ocultar en pantalla
-  completa"). Check the page still scrolls cleanly.
+- Section *Posición*: Esquina, Capa and **Margen** (slider 0-200 + chip "Gap
+  de Omarchy" = `Style.gapsOut`).
+- New section *Pantalla* (decided 2026-12-11, so no section scrolls):
+  **Monitor** (Primero, Monitor activo, each screen) and **Integración**
+  (switches "Evitar la barra de Omarchy", "Ocultar en pantalla completa").
 - New animations use `Style.duration(ms)`.
 
 ## User keyboard shortcuts (step 7)
@@ -206,5 +207,4 @@ shortcut is bound by default.
 - `tools/deploy.sh`, then `journalctl --user` shows no Coverchy warnings.
 - `hyprctl layers` shows the widget clear of the bar with `avoidBar: true`
   and under it with `false`.
-- IPC calls answer; screenshots in both color modes; the *Posición* page
-  scrolls.
+- IPC calls answer; screenshots of every section; none needs scrolling.

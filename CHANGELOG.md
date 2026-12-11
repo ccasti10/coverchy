@@ -22,9 +22,10 @@
 - Coverchy always uses the current Omarchy theme's colors: the text, the
   *cassette* stripe and the settings window follow it and change with it. The
   warm Sleeve palette and the stripe color setting (`accentColor`) are gone.
-- Settings window: *Posición* now shows the monitor (first screen, the one with
-  Hyprland's focus, or a named screen), the margin with the Omarchy gap as a
-  shortcut, and the integration switches.
+- Settings window: *Posición* gets the margin (with the Omarchy gap as a
+  shortcut), and a new section *Pantalla* holds the monitor (first screen, the
+  one with Hyprland's focus, or a named screen) and the switches to keep off
+  Omarchy's bar and hide in fullscreen. No section needs scrolling.
 - New section *Atajos*: record a keyboard shortcut for each action (show or hide,
   settings, playback, bring the player, next theme, layer) and Coverchy binds it
   in Hyprland at once. Nothing is bound by default. While recording, Hyprland's

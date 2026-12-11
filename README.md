@@ -29,9 +29,11 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
 - **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
 - **Left-click the title** to bring the player's window forward.
 - **Right-click settings window**, in the style of Sleeve's preferences: a
-  sidebar with *Tema* (theme, cassette stripe color), *Carátula* (size
-  S/M/L/XL or 64-320 px, shadow level, dim while paused), *Texto* (alignment, font, font size, progress bar on/off),
-  *Posición* (screen corner, above windows or as wallpaper) and *Ayuda*.
+  sidebar with *Tema* (theme), *Carátula* (size S/M/L/XL or 64-320 px, shadow
+  level, dim while paused), *Texto* (alignment, font, font size, progress bar
+  on/off), *Posición* (screen corner, above windows or as wallpaper, margin),
+  *Pantalla* (monitor, keep off Omarchy's bar, hide in fullscreen), *Atajos*
+  (record keyboard shortcuts) and *Ayuda*.
   Changes apply live.
 - **Report a problem** from *Ayuda*: *Informar issue* copies a diagnostics
   report ready to paste into a GitHub issue (no track titles, no personal data).
