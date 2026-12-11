@@ -22,6 +22,26 @@ Item {
   property int sizePx: 200
   property string shadow: "regular"
   property bool dimWhenPaused: false
+  // Posición and Atajos: set by Coverchy.qml from the config.
+  property string monitor: ""
+  property int marginPx: 24
+  property bool avoidBar: true
+  property bool hideInFullscreen: true
+  property var screens: []
+  property var shortcuts: ({})
+  property var shortcutActions: []
+  signal shortcutRecorded(var action, string combo)
+  signal shortcutRemoved(string action)
+  signal recordingChanged(bool recording)
+
+  // The action being recorded (""), and why a combo was refused (from
+  // Coverchy.qml). A refused combo keeps the row recording; a saved one
+  // changes `shortcuts`, which ends it.
+  property string recordingAction: ""
+  property string shortcutNotice: ""
+  onRecordingActionChanged: root.recordingChanged(recordingAction !== "")
+  onShortcutsChanged: recordingAction = ""
+  onSectionChanged: recordingAction = ""
 
   signal changed(string key, var value)
   signal closeRequested()
@@ -60,8 +80,39 @@ Item {
     { id: "artwork", label: "Carátula", icon: 0xF02E9 },
     { id: "text", label: "Texto", icon: 0xF0B34 },
     { id: "position", label: "Posición", icon: 0xF004C },
+    { id: "shortcuts", label: "Atajos", icon: 0xF030C },
     { id: "help", label: "Ayuda", icon: 0xF02D7 }
   ]
+
+  // The action names of coverchy.json, as the Atajos card labels them.
+  readonly property var shortcutLabels: ({
+    toggle: "Mostrar u ocultar",
+    settings: "Ajustes",
+    playPause: "Reproducir / pausa",
+    next: "Pista siguiente",
+    previous: "Pista anterior",
+    openPlayer: "Traer reproductor",
+    cycleTheme: "Siguiente estilo",
+    toggleLayer: "Cambiar de capa"
+  })
+
+  // A key event as a combo for hyprctl: "SUPER + SHIFT + M". Letters, digits
+  // and F1-F24 only; "" for a lone modifier or any other key. A key alone
+  // gives a combo sanitizeKeyCombo refuses, so it is not saved.
+  function comboFromEvent(event) {
+    var key = event.key
+    var name = ""
+    if (key >= Qt.Key_A && key <= Qt.Key_Z) name = String.fromCharCode(key)
+    else if (key >= Qt.Key_0 && key <= Qt.Key_9) name = String.fromCharCode(key)
+    else if (key >= Qt.Key_F1 && key <= Qt.Key_F24) name = "F" + (key - Qt.Key_F1 + 1)
+    if (name === "") return ""
+    var parts = []
+    if (event.modifiers & Qt.MetaModifier) parts.push("SUPER")
+    if (event.modifiers & Qt.ControlModifier) parts.push("CTRL")
+    if (event.modifiers & Qt.AltModifier) parts.push("ALT")
+    if (event.modifiers & Qt.ShiftModifier) parts.push("SHIFT")
+    return parts.join(" + ") + (parts.length > 0 ? " + " : "") + name
+  }
 
   function glyph(codePoint) { return String.fromCodePoint(codePoint) }
   function tileWidth(total, columns) { return (total - root.gap * (columns - 1)) / columns }
@@ -179,6 +230,45 @@ Item {
                 selected: root.theme === modelData.value
                 onClicked: root.changed("theme", modelData.value)
                 ThemeIcon { anchors.centerIn: parent; kind: modelData.value }
+              }
+            }
+          }
+        }
+
+        Card {
+          id: paletteCard
+          title: "Paleta"
+          visible: root.section === "theme"
+          Row {
+            spacing: root.gap
+            Repeater {
+              model: [
+                { value: "classic", label: "Clásica" },
+                { value: "omarchy", label: "Omarchy" }
+              ]
+              delegate: Tile {
+                required property var modelData
+                width: root.tileWidth(paletteCard.innerWidth, 2)
+                label: modelData.label
+                selected: root.colorMode === modelData.value
+                onClicked: root.changed("colorMode", modelData.value)
+                // Background, text and accent of the palette.
+                Row {
+                  anchors.centerIn: parent
+                  spacing: 6
+                  Repeater {
+                    model: modelData.value === "omarchy" ? [Color.popups.background, Color.popups.text, Color.accent] : ["#1b1714", "#f5ead6", "#d9482b"]
+                    delegate: Rectangle {
+                      required property color modelData
+                      width: 18
+                      height: 18
+                      radius: 9
+                      color: modelData
+                      border.width: 1
+                      border.color: Qt.alpha(root.ink, 0.3)
+                    }
+                  }
+                }
               }
             }
           }
@@ -460,6 +550,113 @@ Item {
                 onClicked: root.changed("layer", modelData.value)
               }
             }
+          }
+        }
+
+        Card {
+          id: monitorCard
+          title: "Monitor"
+          visible: root.section === "position"
+          Grid {
+            columns: 3
+            spacing: root.gap
+            Repeater {
+              model: [{ value: "", label: "Primero" }, { value: "focused", label: "Monitor activo" }].concat(root.screens.map(function (name) { return { value: name, label: name } }))
+              delegate: Tile {
+                required property var modelData
+                width: root.tileWidth(monitorCard.innerWidth, 3)
+                label: modelData.label
+                icon: root.glyph(0xF0379)
+                selected: root.monitor === modelData.value
+                onClicked: root.changed("monitor", modelData.value)
+              }
+            }
+          }
+        }
+
+        Card {
+          id: marginCard
+          title: "Margen"
+          visible: root.section === "position"
+          SliderRow {
+            width: marginCard.innerWidth
+            label: "Píxeles"
+            minimum: 0
+            maximum: 200
+            value: root.marginPx
+            onMoved: (value) => root.changed("margin", value)
+          }
+          Chip {
+            width: 190
+            label: "Gap de Omarchy: " + Style.gapsOut + " px"
+            onClicked: root.changed("margin", Style.gapsOut)
+          }
+        }
+
+        Card {
+          id: integrationCard
+          title: "Integración"
+          visible: root.section === "position"
+          SwitchRow {
+            width: integrationCard.innerWidth
+            label: "Evitar la barra de Omarchy"
+            checked: root.avoidBar
+            onToggled: (checked) => root.changed("avoidBar", checked)
+          }
+          SwitchRow {
+            width: integrationCard.innerWidth
+            label: "Ocultar en pantalla completa"
+            checked: root.hideInFullscreen
+            onToggled: (checked) => root.changed("hideInFullscreen", checked)
+          }
+          Text {
+            textFormat: Text.PlainText
+            width: integrationCard.innerWidth
+            wrapMode: Text.WordWrap
+            visible: root.layerMode !== "overlay"
+            text: "Se oculta solo en la capa «Sobre ventanas»."
+            color: root.ink
+            opacity: 0.6
+            font.pixelSize: Style.font.caption
+          }
+        }
+
+        // ── Atajos ────────────────────────────────────────────
+        Card {
+          id: shortcutsCard
+          title: "Atajos de teclado"
+          visible: root.section === "shortcuts"
+          Text {
+            textFormat: Text.PlainText
+            width: shortcutsCard.innerWidth
+            wrapMode: Text.WordWrap
+            text: "Pulsa Grabar y luego la combinación; Coverchy la activa en Hyprland al momento. Una combinación que Hyprland ya usa no llega a esta ventana: elige una libre. Esc cancela."
+            color: root.ink
+            opacity: 0.7
+            font.pixelSize: Style.font.caption + 1
+          }
+          Repeater {
+            model: root.shortcutActions
+            delegate: ShortcutRow {
+              required property string modelData
+              width: shortcutsCard.innerWidth
+              label: root.shortcutLabels[modelData] || modelData
+              combo: root.shortcuts[modelData] || ""
+              recording: root.recordingAction === modelData
+              onRecord: root.recordingAction = modelData
+              onCancelRecord: root.recordingAction = ""
+              onRecorded: (combo) => root.shortcutRecorded(modelData, combo)
+              onRemove: root.shortcutRemoved(modelData)
+            }
+          }
+          Text {
+            textFormat: Text.PlainText
+            width: shortcutsCard.innerWidth
+            wrapMode: Text.WordWrap
+            visible: root.shortcutNotice !== ""
+            text: root.shortcutNotice
+            color: root.accent
+            font.pixelSize: Style.font.caption + 1
           }
         }
 
@@ -814,6 +1011,79 @@ Item {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
       onClicked: toggle.toggled(!toggle.checked)
+    }
+  }
+
+  // One shortcut: its label, the combo in use, and Grabar / Quitar. While
+  // `recording` it holds the keyboard focus and turns the first key with at
+  // least one modifier into recorded(combo). Escape cancels.
+  component ShortcutRow: Row {
+    id: row
+    property string label: ""
+    property string combo: ""
+    property bool recording: false
+    signal record()
+    signal cancelRecord()
+    signal recorded(string combo)
+    signal remove()
+    spacing: 8
+    height: 32
+    onRecordingChanged: if (recording) forceActiveFocus()
+
+    Text {
+      textFormat: Text.PlainText
+      anchors.verticalCenter: parent.verticalCenter
+      width: row.width - comboBox.width - 2 * 80 - 3 * row.spacing
+      elide: Text.ElideRight
+      text: row.label
+      color: root.ink
+      font.pixelSize: Style.font.caption + 1
+    }
+
+    Rectangle {
+      id: comboBox
+      width: 150
+      height: 28
+      anchors.verticalCenter: parent.verticalCenter
+      radius: 8
+      color: row.recording ? Qt.alpha(root.accent, 0.18) : Qt.alpha(root.ink, 0.07)
+      border.width: 1
+      border.color: row.recording ? root.accent : Qt.alpha(root.ink, 0.12)
+
+      Text {
+        textFormat: Text.PlainText
+        anchors.centerIn: parent
+        width: Math.min(implicitWidth, parent.width - 12)
+        elide: Text.ElideRight
+        text: row.recording ? "Pulsa la combinación…" : (row.combo !== "" ? row.combo : "Sin atajo")
+        color: root.ink
+        opacity: row.recording || row.combo !== "" ? 1 : 0.5
+        font.pixelSize: Style.font.caption
+      }
+    }
+
+    Chip {
+      width: 80
+      anchors.verticalCenter: parent.verticalCenter
+      label: row.recording ? "Cancelar" : "Grabar"
+      onClicked: row.recording ? row.cancelRecord() : row.record()
+    }
+
+    Chip {
+      width: 80
+      anchors.verticalCenter: parent.verticalCenter
+      opacity: row.combo !== "" ? 1 : 0
+      enabled: row.combo !== ""
+      label: "Quitar"
+      onClicked: row.remove()
+    }
+
+    Keys.onPressed: function (event) {
+      if (!row.recording) return
+      event.accepted = true
+      if (event.key === Qt.Key_Escape) { row.cancelRecord(); return }
+      var combo = root.comboFromEvent(event)
+      if (combo.indexOf(" + ") !== -1) row.recorded(combo)
     }
   }
 

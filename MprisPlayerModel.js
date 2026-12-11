@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, colorMode: "classic" }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, colorMode: "classic", shortcuts: {} }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -17,6 +17,9 @@ const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 const VALID_SHADOWS = ["none", "subtle", "regular", "deep"]
 const VALID_COLOR_MODES = ["classic", "omarchy"]
+
+// The actions a keyboard shortcut can drive: the ShellIpc methods of Coverchy.qml.
+const SHORTCUT_ACTIONS = ["toggle", "settings", "playPause", "next", "previous", "openPlayer", "cycleTheme", "toggleLayer"]
 
 // The theme after `theme` in VALID_THEMES, wrapping around (IPC cycleTheme).
 function nextTheme(theme) {
@@ -57,7 +60,118 @@ function parseConfig(rawText) {
   if (VALID_COLOR_MODES.indexOf(parsed.colorMode) !== -1) cfg.colorMode = parsed.colorMode
   if (typeof parsed.hideInFullscreen === "boolean") cfg.hideInFullscreen = parsed.hideInFullscreen
 
+  // shortcuts: { action: "SUPER + SHIFT + M" }; unknown actions and combos
+  // that are not safe Lua go away, so the rest of the config still loads.
+  if (parsed.shortcuts && typeof parsed.shortcuts === "object") {
+    for (const action of SHORTCUT_ACTIONS) {
+      const combo = sanitizeKeyCombo(parsed.shortcuts[action])
+      if (combo !== "") cfg.shortcuts[action] = combo
+    }
+  }
+
   return cfg
+}
+
+// The modifier bits of `hyprctl binds -j` (modmask): SUPER 64, CTRL 8, ALT 4,
+// SHIFT 1, plus 128 for "locked".
+const HYPR_MODS = { SUPER: 64, CTRL: 8, ALT: 4, SHIFT: 1 }
+
+// A key combo as it is written ("SUPER + SHIFT + M") goes into Lua code, so
+// it is a trust boundary: only MOD + ... + KEY, modifiers from SUPER SHIFT
+// CTRL ALT (each once, written in this order) and one key of 1-24 letters,
+// digits or underscores (letters, F1-F24, XF86 names). At least one modifier,
+// unless the key is an XF86 key. Anything else gives "".
+function sanitizeKeyCombo(text) {
+  const parts = String(text === undefined || text === null ? "" : text).split("+").map(p => p.trim()).filter(p => p !== "")
+  if (parts.length === 0 || parts.length > 5) return ""
+  const key = parts.pop()
+  if (!/^[A-Za-z0-9_]{1,24}$/.test(key)) return ""
+  if (!key.startsWith("XF86") && parts.length === 0) return ""
+  const order = []
+  for (const mod of parts) {
+    const name = mod.toUpperCase()
+    if (HYPR_MODS[name] === undefined || order.indexOf(name) !== -1) return ""
+    order.push(name)
+  }
+  order.sort((a, b) => HYPR_MODS[b] - HYPR_MODS[a])
+  if (order.length === 0 && !key.startsWith("XF86")) return ""
+  return (order.length > 0 ? order.join(" + ") + " + " : "") + key
+}
+
+// A punctuation key as `hyprctl binds -j` reports it, so a recorded combo can
+// be compared with the existing bindings. Verified on Hyprland 0.57.2 (the
+// names hl.bind accepts): the punctuation and editing keys keep their
+// Hyprland spelling, upper-cased (Comma, Period, Plus, Minus, Slash,
+// Backslash, Space, BackSpace -> BACKSPACE, grave, Left, parenleft); only
+// KP_0.. is rewritten (binds report KP_NONE).
+function normalizeKeyName(key) {
+  const k = String(key === undefined || key === null ? "" : key)
+  return /^KP_[0-9]$/.test(k) ? "KP_" + k.slice(3) : k.toUpperCase()
+}
+
+// The key and modifier mask of a combo, as `hyprctl binds -j` reports them:
+// { key: "M", mask: 65 }. "" when the combo is not one of ours.
+function comboKeyMask(combo) {
+  const clean = sanitizeKeyCombo(combo)
+  if (clean === "") return ""
+  const parts = clean.split(" + ")
+  const key = parts.pop()
+  let mask = 0
+  for (const mod of parts) mask |= HYPR_MODS[mod]
+  return { key: normalizeKeyName(key), mask }
+}
+
+// The same combo (same key, same modifiers) in a key event or in Hyprland's
+// current binds. bindings: [{ modmask, key }] from `hyprctl binds -j`.
+// The first match, or null.
+function findBindingConflict(bindings, key, mask) {
+  if (!key) return null
+  const list = toList(bindings)
+  for (const b of list) {
+    if (!b || b.mouse) continue
+    if (normalizeKeyName(b.key) === key && ((Number(b.modmask) || 0) & ~128) === mask) return b
+  }
+  return null
+}
+
+// The combo of a bind from `hyprctl binds -j` ({ modmask, key }), written
+// like the config's ("SUPER + SHIFT + M"), or "" when it is not a combo
+// Coverchy could have made.
+function comboFromBind(bind) {
+  if (!bind) return ""
+  const mask = (Number(bind.modmask) || 0) & ~128
+  const mods = Object.keys(HYPR_MODS).filter(m => (mask & HYPR_MODS[m]) !== 0)
+  return sanitizeKeyCombo(mods.concat([String(bind.key || "")]).join(" + "))
+}
+
+// What to change in Hyprland so Coverchy's binds (description "Coverchy:
+// <action>") match `shortcuts`: { unbind: [combo], bind: [{ action, combo }] }.
+// A bind already in place is kept; a duplicate (two binds of one action) is
+// unbound and bound again, since hl.unbind removes every bind of a combo.
+function planShortcutBinds(binds, shortcuts) {
+  const wanted = shortcuts && typeof shortcuts === "object" ? shortcuts : {}
+  const unbind = []
+  const kept = {}
+  for (const b of toList(binds)) {
+    const description = b ? String(b.description || "") : ""
+    if (description.indexOf("Coverchy: ") !== 0) continue
+    const action = description.slice("Coverchy: ".length)
+    const combo = comboFromBind(b)
+    if (combo === "") continue
+    const target = comboKeyMask(wanted[action])
+    const same = target !== "" && target.key === normalizeKeyName(b.key) && target.mask === ((Number(b.modmask) || 0) & ~128)
+    if (same && !kept[action]) kept[action] = true
+    else if (unbind.indexOf(combo) === -1) {
+      unbind.push(combo)
+      if (same) kept[action] = false
+    }
+  }
+  const bind = []
+  for (const action of SHORTCUT_ACTIONS) {
+    const combo = sanitizeKeyCombo(wanted[action])
+    if (combo !== "" && !kept[action]) bind.push({ action: action, combo: combo })
+  }
+  return { unbind: unbind, bind: bind }
 }
 
 // Quickshell hands us QML sequence wrappers (e.g. Quickshell.screens,
@@ -173,6 +287,13 @@ if (typeof module !== "undefined") {
     sanitizeArtUrl: sanitizeArtUrl,
     pickScreen: pickScreen,
     isFullscreenOnScreen: isFullscreenOnScreen,
-    findPlayerWindowAddress: findPlayerWindowAddress
+    findPlayerWindowAddress: findPlayerWindowAddress,
+    SHORTCUT_ACTIONS: SHORTCUT_ACTIONS,
+    sanitizeKeyCombo: sanitizeKeyCombo,
+    normalizeKeyName: normalizeKeyName,
+    comboKeyMask: comboKeyMask,
+    findBindingConflict: findBindingConflict,
+    comboFromBind: comboFromBind,
+    planShortcutBinds: planShortcutBinds
   }
 }

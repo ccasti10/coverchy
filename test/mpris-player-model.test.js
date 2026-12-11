@@ -25,7 +25,8 @@ run("defaultConfig returns the expected shape", () => {
     dimWhenPaused: false,
     avoidBar: true,
     hideInFullscreen: true,
-    colorMode: "classic"
+    colorMode: "classic",
+    shortcuts: {}
   })
 })
 
@@ -285,4 +286,81 @@ run("parseConfig accepts the four shadow levels and ignores others", () => {
 run("parseConfig accepts a boolean dimWhenPaused and ignores other types", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ dimWhenPaused: true })).dimWhenPaused, true)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ dimWhenPaused: "yes" })).dimWhenPaused, false)
+})
+
+run("sanitizeKeyCombo keeps only MOD + ... + KEY", () => {
+  assert.strictEqual(Model.sanitizeKeyCombo("SUPER + SHIFT + M"), "SUPER + SHIFT + M")
+  // Hyprland tells "m" from "M" apart, so the key keeps its case; only the
+  // modifiers are normalized.
+  assert.strictEqual(Model.sanitizeKeyCombo("super+shift+m"), "SUPER + SHIFT + m")
+  assert.strictEqual(Model.sanitizeKeyCombo("CTRL + ALT + Delete"), "CTRL + ALT + Delete")
+  assert.strictEqual(Model.sanitizeKeyCombo("SHIFT + SUPER + ALT + CTRL + F5"), "SUPER + CTRL + ALT + SHIFT + F5")
+  assert.strictEqual(Model.sanitizeKeyCombo("SUPER + KP_0"), "SUPER + KP_0")
+  assert.strictEqual(Model.sanitizeKeyCombo("XF86AudioPlay"), "XF86AudioPlay")
+  assert.strictEqual(Model.sanitizeKeyCombo("SUPER + SHIFT + XF86AudioNext"), "SUPER + SHIFT + XF86AudioNext")
+  // No modifier (except XF86 keys), a repeated modifier, an unknown one,
+  // punctuation or anything that could end the Lua string: refused.
+  assert.strictEqual(Model.sanitizeKeyCombo("M"), "")
+  assert.strictEqual(Model.sanitizeKeyCombo("SUPER + SUPER + M"), "")
+  assert.strictEqual(Model.sanitizeKeyCombo("HYPER + M"), "")
+  assert.strictEqual(Model.sanitizeKeyCombo('SUPER + A" ) end)'), "")
+  assert.strictEqual(Model.sanitizeKeyCombo("SUPER + M; os.execute(\"x\")"), "")
+  assert.strictEqual(Model.sanitizeKeyCombo(""), "")
+  assert.strictEqual(Model.sanitizeKeyCombo(null), "")
+  assert.strictEqual(Model.sanitizeKeyCombo(42), "")
+})
+
+run("parseConfig keeps known actions with a safe combo only", () => {
+  const cfg = Model.parseConfig(JSON.stringify({
+    shortcuts: { toggle: "SUPER + SHIFT + M", next: "XF86AudioNext", bogus: "SUPER + Q", settings: "M", playPause: 7 }
+  }))
+  assert.deepStrictEqual(cfg.shortcuts, { toggle: "SUPER + SHIFT + M", next: "XF86AudioNext" })
+  assert.deepStrictEqual(Model.parseConfig("{").shortcuts, {})
+  assert.deepStrictEqual(Model.parseConfig(JSON.stringify({ shortcuts: "nope" })).shortcuts, {})
+})
+
+run("comboKeyMask matches the modmask and key of hyprctl binds", () => {
+  assert.deepStrictEqual(Model.comboKeyMask("SUPER + SHIFT + M"), { key: "M", mask: 65 })
+  assert.deepStrictEqual(Model.comboKeyMask("XF86AudioPlay"), { key: "XF86AUDIOPLAY", mask: 0 })
+  assert.strictEqual(Model.comboKeyMask("nonsense"), "")
+})
+
+run("findBindingConflict finds the same key and modifiers", () => {
+  const binds = [
+    { modmask: 64, key: "M", description: "Terminal" },
+    { modmask: 80, key: "Comma", description: "Clip manager" },
+    { modmask: 0, key: "XF86AudioPlay", description: "Play" },
+    { modmask: 64, key: "M", description: "Mouse", mouse: true }
+  ]
+  assert.strictEqual(Model.findBindingConflict(binds, "M", 65), null)
+  assert.strictEqual(Model.findBindingConflict(binds, "M", 64).description, "Terminal")
+  assert.strictEqual(Model.findBindingConflict(binds, "COMMA", 80).description, "Clip manager")
+  assert.strictEqual(Model.findBindingConflict(binds, "XF86AUDIOPLAY", 0).description, "Play")
+  assert.strictEqual(Model.findBindingConflict(binds, "", 0), null)
+  // The "locked" bit (128) does not change the combo.
+  assert.strictEqual(Model.findBindingConflict([{ modmask: 193, key: "M", description: "Locked" }], "M", 65).description, "Locked")
+})
+
+run("comboFromBind writes a hyprctl bind like the config", () => {
+  assert.strictEqual(Model.comboFromBind({ modmask: 65, key: "M" }), "SUPER + SHIFT + M")
+  assert.strictEqual(Model.comboFromBind({ modmask: 193, key: "F5" }), "SUPER + SHIFT + F5")
+  assert.strictEqual(Model.comboFromBind({ modmask: 0, key: "XF86AudioPlay" }), "XF86AudioPlay")
+  assert.strictEqual(Model.comboFromBind({ modmask: 64, key: "[" }), "")
+  assert.strictEqual(Model.comboFromBind(null), "")
+})
+
+run("planShortcutBinds changes only what differs from Hyprland", () => {
+  const own = (mask, key, action) => ({ modmask: mask, key: key, description: "Coverchy: " + action })
+  const plan = (binds, shortcuts) => Model.planShortcutBinds(binds, shortcuts)
+  // First start: bind what the config has.
+  assert.deepStrictEqual(plan([], { toggle: "SUPER + SHIFT + M" }), { unbind: [], bind: [{ action: "toggle", combo: "SUPER + SHIFT + M" }] })
+  // Shell restart: the bind outlived the shell, so nothing to do.
+  assert.deepStrictEqual(plan([own(65, "M", "toggle")], { toggle: "SUPER + SHIFT + M" }), { unbind: [], bind: [] })
+  // Removed and changed shortcuts.
+  assert.deepStrictEqual(plan([own(65, "M", "toggle")], {}), { unbind: ["SUPER + SHIFT + M"], bind: [] })
+  assert.deepStrictEqual(plan([own(65, "M", "toggle")], { toggle: "SUPER + F5" }), { unbind: ["SUPER + SHIFT + M"], bind: [{ action: "toggle", combo: "SUPER + F5" }] })
+  // A duplicate is cleared and bound once.
+  assert.deepStrictEqual(plan([own(65, "M", "toggle"), own(65, "M", "toggle")], { toggle: "SUPER + SHIFT + M" }), { unbind: ["SUPER + SHIFT + M"], bind: [{ action: "toggle", combo: "SUPER + SHIFT + M" }] })
+  // Bindings that are not Coverchy's are never touched.
+  assert.deepStrictEqual(plan([{ modmask: 64, key: "Q", description: "Close window" }], {}), { unbind: [], bind: [] })
 })

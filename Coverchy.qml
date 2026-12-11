@@ -35,7 +35,9 @@ Item {
 
   function applyConfig(cfg) {
     var layerChanged = root.configReady && cfg.layer !== root.appliedLayer
+    var shortcutsChanged = JSON.stringify(cfg.shortcuts) !== JSON.stringify(root.config.shortcuts)
     root.config = cfg
+    if (shortcutsChanged || !root.configReady) root.syncShortcuts()
     root.appliedLayer = cfg.layer
     if (layerChanged) {
       root.configReady = false
@@ -228,7 +230,12 @@ Item {
   readonly property string hyprFocusedMonitor: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
   property string followedMonitor: ""
   onHyprFocusedMonitorChanged: if (!root.settingsOpen) root.followedMonitor = root.hyprFocusedMonitor
-  onSettingsOpenChanged: if (!root.settingsOpen) root.followedMonitor = root.hyprFocusedMonitor
+  onSettingsOpenChanged: {
+    if (root.settingsOpen) return
+    root.followedMonitor = root.hyprFocusedMonitor
+    // The window is unloaded on close, so it cannot report the end itself.
+    root.recordingShortcut = false
+  }
   Component.onCompleted: root.followedMonitor = root.hyprFocusedMonitor
 
   readonly property var targetScreen: MprisPlayerModel.pickScreen(Quickshell.screens, root.config.monitor, root.followedMonitor)
@@ -281,6 +288,86 @@ Item {
 
   function previousTrack() {
     if (root.activePlayer && root.activePlayer.canGoPrevious) root.activePlayer.previous()
+  }
+
+  // User keyboard shortcuts (config `shortcuts`): recorded in the settings
+  // window and bound at runtime with `hyprctl eval`, so no Hyprland config
+  // file is touched. Each sync reads Hyprland's binds and changes only what
+  // differs (planShortcutBinds), so it is safe on startup, after a shell
+  // restart (the binds outlive the shell) and after Hyprland reloads its
+  // config (which drops them).
+  property bool syncPending: false
+  function syncShortcuts() {
+    root.syncPending = true
+    if (!bindsProcess.running && !evalProcess.running) bindsProcess.running = true
+  }
+
+  // Hyprland's current bindings: the sync's starting point, and the conflict
+  // check before a recorded combo is saved.
+  property var currentBinds: []
+  Process {
+    id: bindsProcess
+    command: ["hyprctl", "binds", "-j"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try { root.currentBinds = JSON.parse(String(text)) } catch (err) { return }
+        if (root.syncPending) root.applyShortcutPlan()
+      }
+    }
+  }
+
+  function applyShortcutPlan() {
+    root.syncPending = false
+    var plan = MprisPlayerModel.planShortcutBinds(root.currentBinds, root.config.shortcuts)
+    if (plan.unbind.length === 0 && plan.bind.length === 0) return
+    // Combos passed sanitizeKeyCombo and actions come from a fixed list, so
+    // nothing here can end the Lua strings. hl.unbind takes every bind of the
+    // combo; the conflict check keeps others off Coverchy's combos.
+    var script = 'local failed = {}\n'
+    for (const combo of plan.unbind) script += 'pcall(hl.unbind, "' + combo + '")\n'
+    for (const b of plan.bind) {
+      script += 'if not pcall(hl.bind, "' + b.combo + '", hl.dsp.exec_cmd("omarchy-shell coverchy ' + b.action
+        + '"), { description = "Coverchy: ' + b.action + '" }) then table.insert(failed, "' + b.combo + '") end\n'
+    }
+    script += 'return table.concat(failed, ", ")\n'
+    evalProcess.command = ["hyprctl", "eval", script]
+    evalProcess.running = true
+  }
+
+  Process {
+    id: evalProcess
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var failed = String(text).trim()
+        if (failed !== "" && failed !== "ok") root.settingsNotice = "Hyprland no aceptó: " + failed
+      }
+    }
+    // Refresh the list (and run a sync asked for meanwhile).
+    onExited: bindsProcess.running = true
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event && String(event.name) === "configreloaded") root.syncShortcuts()
+    }
+  }
+
+  // Shown in the Atajos card: a combo refused before saving, or one Hyprland
+  // did not accept. Cleared when a new recording starts.
+  property string settingsNotice: ""
+  // Set by the settings window while a shortcut is being recorded.
+  property bool recordingShortcut: false
+  onRecordingShortcutChanged: if (root.recordingShortcut) root.settingsNotice = ""
+
+  // The description of a binding that already uses `combo`, or "". The
+  // action's own bind does not count.
+  function findConflict(action, combo) {
+    var parsed = MprisPlayerModel.comboKeyMask(combo)
+    if (parsed === "") return ""
+    var others = root.currentBinds.filter(function (b) { return b && b.description !== "Coverchy: " + action })
+    var found = MprisPlayerModel.findBindingConflict(others, parsed.key, parsed.mask)
+    return found ? String(found.description || found.key) : ""
   }
 
   // For Hyprland bindings: omarchy-shell coverchy <method>
@@ -429,7 +516,19 @@ Item {
 
     WlrLayershell.namespace: "coverchy-settings"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // Keyboard only while recording a shortcut. Like the shell's KeyboardPanel:
+    // a short Exclusive prime takes the focus on a surface that is already
+    // mapped, then OnDemand, so clicks outside still reach the catcher.
+    WlrLayershell.keyboardFocus: !root.recordingShortcut ? WlrKeyboardFocus.None
+      : focusPrime.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    Timer {
+      id: focusPrime
+      interval: 150
+    }
+    Connections {
+      target: root
+      function onRecordingShortcutChanged() { if (root.recordingShortcut) focusPrime.restart() }
+    }
     exclusionMode: ExclusionMode.Ignore
 
     Loader {
@@ -453,12 +552,38 @@ Item {
     Binding { target: settingsLoader.item; property: "sizePx"; value: root.config.size; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "shadow"; value: root.config.shadow; when: settingsLoader.status === Loader.Ready }
     Binding { target: settingsLoader.item; property: "dimWhenPaused"; value: root.config.dimWhenPaused; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "monitor"; value: root.config.monitor; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "marginPx"; value: root.config.margin; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "avoidBar"; value: root.config.avoidBar; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "hideInFullscreen"; value: root.config.hideInFullscreen; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "screens"; value: Quickshell.screens.map(function (s) { return s.name }); when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "shortcuts"; value: root.config.shortcuts; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "shortcutActions"; value: MprisPlayerModel.SHORTCUT_ACTIONS; when: settingsLoader.status === Loader.Ready }
+    Binding { target: settingsLoader.item; property: "shortcutNotice"; value: root.settingsNotice; when: settingsLoader.status === Loader.Ready }
 
     Connections {
       target: settingsLoader.item
       function onChanged(key, value) { root.saveSetting(key, value) }
       function onCloseRequested() { root.settingsOpen = false }
       function onDiagnosticsRequested() { diagnoseProcess.running = true }
+      // A recorded combo: refuse it when Hyprland already uses it, otherwise
+      // save it (applyConfig then syncs the binds).
+      function onShortcutRecorded(action, combo) {
+        var taken = root.findConflict(action, combo)
+        if (taken !== "") {
+          root.settingsNotice = "Hyprland ya usa esa combinación (" + taken + ")"
+          return
+        }
+        var next = Object.assign({}, root.config.shortcuts)
+        next[action] = combo
+        root.saveSetting("shortcuts", next)
+      }
+      function onRecordingChanged(recording) { root.recordingShortcut = recording }
+      function onShortcutRemoved(action) {
+        var next = Object.assign({}, root.config.shortcuts)
+        delete next[action]
+        root.saveSetting("shortcuts", next)
+      }
     }
   }
 }

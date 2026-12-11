@@ -101,6 +101,7 @@ over automatically the first time.
 | `avoidBar` | `true` keeps the widget off Omarchy's bar (and any other panel that reserves space); `false` lets it sit under it | `true` |
 | `hideInFullscreen` | with `"layer": "overlay"`, `true` hides the widget while a fullscreen window covers its screen (maximized windows do not count) | `true` |
 | `layer` | `"overlay"` (above windows) or `"background"` (behind them, like the wallpaper) | `"overlay"` |
+| `shortcuts` | key combos recorded in the settings window (*Atajos*), one per action: `toggle`, `settings`, `playPause`, `next`, `previous`, `openPlayer`, `cycleTheme`, `toggleLayer` | `{}` (none) |
 
 Invalid values fall back to the default. If you want a corner that is never in
 the way, use `"layer": "background"` or leave a margin around the widget.
@@ -112,7 +113,14 @@ next to it.
 
 ## Keyboard shortcuts
 
-Coverchy answers IPC calls, so you can bind keys to it in
+Open the settings window (*Atajos*), press *Grabar* on an action and the
+combination you want: Coverchy binds it in Hyprland at once, with the
+description `Coverchy: <action>`. No shortcut is bound by default. The binds are
+runtime ones, so Coverchy applies them again when Hyprland reloads its config;
+a combination Hyprland already uses never reaches the window, so press a free
+one. A combination needs at least one modifier and a letter, digit or `F1`-`F24`.
+
+Coverchy also answers IPC calls, so you can bind keys to it yourself in
 `~/.config/hypr/bindings.lua`:
 
 ```lua

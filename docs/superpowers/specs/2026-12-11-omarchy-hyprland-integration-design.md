@@ -162,18 +162,21 @@ shortcut is bound by default.
   `SUPER SHIFT CTRL ALT` (each once, normalized order) and one key matching
   `^[A-Za-z0-9_]{1,24}$` (letters, digits, F1-F24, XF86 names); at least one
   modifier unless the key is an XF86 key. Anything else returns `""`.
-- **Applying:** Coverchy runs
-  `hyprctl eval 'hl.bind("<combo>", hl.dsp.exec_cmd("omarchy-shell coverchy <method>"), { description = "Coverchy: <action>" })'`
-  through a `Process` (argument array, no shell). Verified on Hyprland
-  0.57.2: `hl.bind` / `hl.unbind` work through `eval`, and an unknown key
-  fails with `Unknown key`. Before binding a combo it unbinds the combo it
-  bound before for that action. Runtime binds vanish when Hyprland reloads
-  its config, so Coverchy applies them again on the `configreloaded` raw
-  event and at startup.
+- **Applying:** Coverchy runs one `hyprctl eval` script through a `Process`
+  (argument array, no shell) with
+  `hl.bind("<combo>", hl.dsp.exec_cmd("omarchy-shell coverchy <method>"), { description = "Coverchy: <action>" })`.
+  Each sync first reads `hyprctl binds -j` and `planShortcutBinds` keeps the
+  binds already in place, unbinds Coverchy's binds that no longer match and
+  binds the missing ones. Verified on Hyprland 0.57.2: `hl.bind` /
+  `hl.unbind` work through `eval`; `hl.unbind("<combo>")` removes every bind
+  of the combo; an unknown key fails with `Unknown key` (reported in the
+  window). Runtime binds outlive a shell restart and vanish when Hyprland
+  reloads its config, so a sync runs on config load and change and on the
+  `configreloaded` raw event.
 - **Conflicts:** before saving, compare against `hyprctl binds -j`
   (`modmask` + `key`); a taken combo is refused with a message naming the
-  existing binding's description. Coverchy never unbinds a binding it did not
-  create.
+  existing binding's description. Coverchy only unbinds combos one of its own
+  binds uses.
 - **Recording UI:** section *Atajos* in `SettingsPanel.qml`, one row per
   action with the current combo, *Grabar* and *Quitar*. While recording, the
   settings window takes keyboard focus (`WlrKeyboardFocus.OnDemand` only

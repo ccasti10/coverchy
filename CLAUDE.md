@@ -85,7 +85,9 @@ focused monitor, frozen while the settings window is open, or `""` = first), `av
 (s|m|l|xl or 64-320, clamped), `theme`, `textAlign` (left|center|right), `fontFamily`,
 `fontSize` (8-32, 0 = default), `showProgress`, `accentColor` (`#rrggbb`, used by the cassette stripe), `shadow`
 (none|subtle|regular|deep), `dimWhenPaused` (bool; `Coverchy.qml` fades the
-whole theme Loader, not the theme). Invalid values fall back to the
+whole theme Loader, not the theme), `shortcuts` (object: IPC method → combo,
+recorded in the settings window's *Atajos* and bound at runtime with
+`hyprctl eval`). Invalid values fall back to the
 defaults in `parseConfig`; never trust the file's content.
 
 ## IPC
@@ -98,7 +100,15 @@ session-only. `openPlayer` focuses the player's window found by
 Lua dispatch). A `Hyprland.dispatch` fired in the first seconds after a shell
 restart can be lost, so test dispatches through IPC, not a startup timer.
 `saveSetting` copies the whole config, so any new key survives
-saves from the settings window.
+saves from the settings window. `shortcuts` are bound at runtime through
+`hyprctl eval` (`hl.bind` + `hl.dsp.exec_cmd("omarchy-shell coverchy <method>")`,
+description `Coverchy: <action>`, argument array, no shell). The combo goes
+into Lua code, so `sanitizeKeyCombo` is the trust boundary. Each sync reads
+`hyprctl binds -j` and applies `planShortcutBinds` (only what differs), on
+config load and change and on Hyprland's `configreloaded` (which drops
+runtime binds; a shell restart does not). `hl.unbind("<combo>")` removes
+*every* bind of that combo, whoever made it. Hyprland 0.57.2 tells `m` from
+`M` apart and cannot bind `[` / `]` by name.
 
 ## Gotchas (learned the hard way)
 
