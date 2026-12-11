@@ -53,6 +53,9 @@ Item {
   readonly property real platterX: discSize * 0.56
   readonly property real platterY: plinthHeight / 2
 
+  // TrackInfo spans the whole plinth.
+  readonly property real trackInfoWidth: plinthWidth
+
   implicitWidth: plinthWidth + 48
   implicitHeight: content.implicitHeight + 24
 
@@ -299,7 +302,7 @@ Item {
     }
 
     Loader {
-      Component.onCompleted: setSource(Qt.resolvedUrl("TrackInfo.qml"), { theme: root, infoWidth: root.plinthWidth })
+      Component.onCompleted: setSource(Qt.resolvedUrl("TrackInfo.qml"), { theme: root })
     }
   }
 }

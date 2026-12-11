@@ -46,9 +46,14 @@ Item {
   // input mask, so the transparent padding around it is click-through.
   readonly property Item inputItem: content
 
-  readonly property real artSide: Math.max(64, discSize * 0.6)
+  // The art and the text column both follow the size setting, so the card
+  // keeps its proportions from S to XL.
+  readonly property real artSide: Math.max(64, discSize * 0.8)
   readonly property real pad: 22
-  readonly property real textWidth: 280
+  readonly property real textWidth: Math.max(200, Math.round(discSize * 1.5))
+  // TrackInfo (read live): as wide as the text column, white on the blur.
+  readonly property real trackInfoWidth: textWidth
+  readonly property color trackInfoInk: "#ffffff"
   readonly property real cardWidth: artSide + pad * 3 + textWidth
   readonly property real cardHeight: artSide + pad * 2
 
@@ -111,6 +116,9 @@ Item {
       blurEnabled: true
       blur: 1
       blurMax: 32
+      // No padding around the blur: the mask is the card, so anything drawn
+      // past it showed as a pale rectangle around the rounded corners.
+      autoPaddingEnabled: false
       saturation: 0.15
       maskEnabled: true
       maskSource: cardMask
@@ -122,7 +130,7 @@ Item {
       color: "#000000"
       opacity: 0.35
       border.width: 1
-      border.color: Qt.rgba(1, 1, 1, 0.55)
+      border.color: Qt.rgba(1, 1, 1, 0.22)
     }
 
     Item {
@@ -181,7 +189,7 @@ Item {
       spacing: 4
 
       Loader {
-        Component.onCompleted: setSource(Qt.resolvedUrl("TrackInfo.qml"), { theme: root, infoWidth: root.textWidth, ink: "#ffffff" })
+        Component.onCompleted: setSource(Qt.resolvedUrl("TrackInfo.qml"), { theme: root })
       }
 
       Loader {

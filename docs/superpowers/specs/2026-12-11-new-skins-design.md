@@ -64,8 +64,9 @@ considered worth it for three themes.
 - Background: the same art scaled up and blurred (decoded small through
   `SizedImage`, blurred with `MultiEffect`), darkened a little, thin
   translucent border, rounded corners.
-- Size: art side = `discSize * 0.6` (at least 64), card height = art + 44,
-  card width = art + 44 + a ~280 px text column.
+- Size (revised after review): art side = `discSize * 0.8` (at least 64),
+  text column = `discSize * 1.5` (at least 200), card height = art + 44. The
+  first build (art 0.6, fixed 280 px column) left a tiny cover on small sizes.
 - Title and artist with the progress (the shared `TrackInfo`, white text),
   then the controls, always visible (no hover). No volume slider (user-approved).
 - Text in white on the darkened blur, whatever the palette.

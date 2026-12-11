@@ -9,10 +9,13 @@ import qs.Commons
 Column {
   id: root
   property Item theme: null
-  // Width and text color, the theme's own by default. Cristal sets them to
-  // fit its card (white on the blurred art).
-  property real infoWidth: root.theme.discSize
-  property color ink: root.theme.inkColor
+  // Width and text color: a theme may define trackInfoWidth / trackInfoInk
+  // (Tocadiscos is wider than its record, Cristal writes white on its card).
+  // Read live from the theme: an initial property passed to setSource would
+  // be frozen at the theme's defaults (discSize 200) before Coverchy.qml
+  // binds the real size.
+  readonly property real infoWidth: root.theme.trackInfoWidth !== undefined ? root.theme.trackInfoWidth : root.theme.discSize
+  readonly property color ink: root.theme.trackInfoInk !== undefined ? root.theme.trackInfoInk : root.theme.inkColor
 
   readonly property int hAlign: root.theme.textAlign === "left" ? Text.AlignLeft : root.theme.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
   readonly property string textFamily: root.theme.fontFamily !== "" ? root.theme.fontFamily : Style.font.family

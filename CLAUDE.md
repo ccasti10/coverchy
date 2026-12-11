@@ -32,8 +32,8 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `CassetteTheme.qml` | Theme `cassette`: classic cassette, art on the paper label, reels spin |
 | `TurntableTheme.qml` | Theme `turntable`: record on a wood turntable, art as the center label, tonearm angle from `position / length` (rest 0°, outer groove 30°, inner 48°) |
 | `PolaroidTheme.qml` | Theme `polaroid`: tilted instant photo, title / artist / progress written in the margin (no `TrackInfo`), develop effect on new art |
-| `GlassTheme.qml` | Theme `glass`: horizontal card on the blurred art (a 48 px `SizedImage` blurred by `MultiEffect`), `TrackInfo` with `infoWidth`/`ink` overrides, `Controls` with `alwaysShown` |
-| `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes; optional `infoWidth` / `ink` (default the theme's `discSize` / `inkColor`) |
+| `GlassTheme.qml` | Theme `glass`: horizontal card on the blurred art (a 48 px `SizedImage` blurred by `MultiEffect`), art 0.8 × `discSize`, text column 1.5 × `discSize` (min 200), white `trackInfoInk`, `Controls` with `alwaysShown` |
+| `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes; a theme may define `trackInfoWidth` / `trackInfoInk` (read live; default `discSize` / `inkColor`) |
 | `Controls.qml` | Prev / play-pause / next row of round buttons (play filled with `Color.accent`), shared by all themes; the square-cover themes place it at the bottom of the cover over a gradient, the others centered |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` (flat section) / `Segmented` / `Tile` / `SliderRow` / `SwitchRow` / `Chip` components drawn like mockup A (`docs/superpowers/specs/2026-12-11-controls-redesign-design.md`); not the shell kit, whose monospace theme font and bordered chips the user rejected (pure view; emits `changed(key, value)`) |
@@ -140,7 +140,12 @@ leaves it on save, cancel, close, lock and after 15 s. Hyprland 0.57.2 tells
   true while the pointer is over child buttons.
 - **Artwork goes through `SizedImage`** (`import qs.Ui`), never a plain
   `Image`: it bounds the decode to the drawn size (marketplace review requirement).
-- **MultiEffect masks** need the mask item to have `layer.enabled: true`.
+- **MultiEffect masks** need the mask item to have `layer.enabled: true`, and a
+  blur with a mask needs `autoPaddingEnabled: false` or it paints past the mask.
+- **`setSource` initial properties are values, not bindings:** passing
+  `{ x: root.something }` freezes it at the theme's defaults (`discSize` 200)
+  before `Coverchy.qml` binds the real size. Put such values on the theme and
+  read them live from the shared part (`trackInfoWidth`).
 - **Never write inside the plugin folder at runtime.** The shell watches it
   with `inotifywait` and reloads the whole plugin on any write (only `.git`
   and `__pycache__` are ignored), which closes the settings window. That is why
