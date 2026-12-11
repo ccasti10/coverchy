@@ -23,7 +23,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 |---|---|
 | `manifest.json` | Plugin metadata, `kinds: ["service"]`, entry point `Coverchy.qml` |
 | `Coverchy.qml` | The service. MPRIS player selection, config load/save, the three windows (widget, settings window, click-outside catcher) |
-| `MprisPlayerModel.js` | Pure logic (no Quickshell types): `defaultConfig`, `parseConfig`, player selection, art URL sanitizing, screen picking. Tested with Node |
+| `MprisPlayerModel.js` | Pure logic (no Quickshell types): `defaultConfig`, `parseConfig`, player selection, art URL sanitizing, screen picking, fullscreen check, player window lookup, shortcut validation (`sanitizeKeyCombo`, `shortcutProblem`) and the Hyprland sync script (`shortcutSyncScript`). Tested with Node |
 | `VinylTheme.qml` | Theme `vinyl`: sleeve + record peeking out of its right side |
 | `VinylUpTheme.qml` | Theme `vinyl-up`: record rising out of the sleeve's top, art as label, accent ring |
 | `VinylDiscTheme.qml` | Theme `vinyl-disc`: record only |
@@ -178,4 +178,5 @@ Do not commit the user's own `settings.json` changes together with code.
 
 The record can look partly transparent when a window is behind it; undiagnosed
 (maybe Hyprland's layer-surface fade). A `layer_rule` with `no_anim` for the
-namespace `coverchy` in the user's Hyprland config is the first thing to try.
+namespace `coverchy` in the user's Hyprland config is the first thing to try
+(README *Troubleshooting*; `tools/diagnose.sh` lists the user's layer rules).

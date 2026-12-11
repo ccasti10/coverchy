@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - The widget no longer sits under Omarchy's bar: it stays clear of any panel
   that reserves screen space (`avoidBar`, on by default; `false` restores the
@@ -36,6 +36,9 @@
   combination alone.
 - Saving from the settings window keeps keys it does not show (such as
   `avoidBar` and `hideInFullscreen`) instead of resetting them.
+- `tools/diagnose.sh` (and *Informar issue*) also reports your Hyprland layer
+  rules, Coverchy's shortcuts and the current submap. The README has a
+  *Troubleshooting* section (transparent record, shortcuts stuck in recording).
 
 ## 1.3.0
 

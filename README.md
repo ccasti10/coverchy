@@ -128,7 +128,8 @@ Coverchy applies them again when Hyprland reloads its config, and removing one
 leaves any other binding of the same combination alone.
 
 Coverchy also answers IPC calls, so you can bind keys to it yourself in
-`~/.config/hypr/bindings.lua`:
+`~/.config/hypr/bindings.lua` instead (then leave those actions empty in
+*Atajos*; a combination you bind there is refused in *Atajos* as taken):
 
 ```lua
 o.bind("SUPER + SHIFT + M", "Coverchy: show/hide", "omarchy-shell coverchy toggle")
@@ -143,6 +144,20 @@ o.bind("SUPER + SHIFT + ALT + M", "Coverchy: settings", "omarchy-shell coverchy 
 | `cycleTheme` | switch to the next theme (saved) |
 | `playPause`, `next`, `previous` | control the player |
 | `openPlayer` | bring the player's window to the front (same as clicking the title) |
+| `cancelRecording` | stop recording a shortcut (Esc calls it while recording) |
+
+## Troubleshooting
+
+- **The record looks partly transparent over a window.** Hyprland's fade on
+  layer surfaces is the first suspect. Add to `~/.config/hypr/looknfeel.lua`:
+
+  ```lua
+  hl.layer_rule({ match = { namespace = "^coverchy" }, no_anim = true, animation = "none" })
+  ```
+
+- **Hyprland's shortcuts stopped working.** A shortcut recording was left
+  open: press Esc, or run `hyprctl dispatch 'hl.dsp.submap("reset")'`. `tools/diagnose.sh`
+  shows the current submap.
 
 ## Reporting a problem
 

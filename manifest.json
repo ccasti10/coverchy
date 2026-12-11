@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.ccasti10.coverchy",
   "name": "Coverchy",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "ccasti10",
   "license": "MIT",
   "description": "Desktop widget with the current track's cover art and MPRIS controls, inspired by Sleeve. Six themes: vinyl (three styles), cover, CD and cassette.",
