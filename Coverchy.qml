@@ -181,9 +181,25 @@ Item {
   }
 
   // Bring the player's own window forward (MPRIS Raise), whichever app it is.
+  // Focus the player's window through Hyprland when it can be found: it also
+  // switches workspace, and many apps ignore MPRIS Raise under Wayland.
   function openPlayer() {
     var p = root.activePlayer
-    if (p && p.canRaise) p.raise()
+    if (!p) return
+    var windows = []
+    var toplevels = Hyprland.toplevels.values
+    for (var i = 0; i < toplevels.length; i++) {
+      var t = toplevels[i]
+      windows.push({ address: t.address, appId: t.wayland ? t.wayland.appId : "", title: t.title })
+    }
+    var address = MprisPlayerModel.findPlayerWindowAddress(windows, p.desktopEntry, p.identity)
+    if (address !== "") {
+      var target = "window = \"address:" + address + "\""
+      Hyprland.dispatch("hl.dsp.focus({ " + target + " })")
+      Hyprland.dispatch("hl.dsp.window.alter_zorder({ mode = \"top\", " + target + " })")
+    } else if (p.canRaise) {
+      p.raise()
+    }
   }
 
   readonly property bool volumeSupported: root.activePlayer !== null && !!root.activePlayer.volumeSupported
@@ -285,6 +301,7 @@ Item {
     function playPause(): string { root.togglePlaying(); return "ok" }
     function next(): string { root.nextTrack(); return "ok" }
     function previous(): string { root.previousTrack(); return "ok" }
+    function openPlayer(): string { root.openPlayer(); return "ok" }
   }
 
   PanelWindow {

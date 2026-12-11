@@ -108,8 +108,12 @@ Invalid values fall back to the defaults in `parseConfig`.
   (`fullscreen`, `workspacev2`, `focusedmonv2`, `openwindow`, `closewindow`,
   `movewindowv2`), coalesced in one short timer; `panel.visible` also requires
   `!fullscreenBlocked && !hiddenByUser`.
-- `openPlayer()`: `p.raise()` when `canRaise`, otherwise focus the address
-  from `findPlayerWindowAddress` with `Hyprland.dispatch`.
+- `openPlayer()`: focus the address from `findPlayerWindowAddress` with
+  `Hyprland.dispatch` whenever a window is found (it also switches workspace,
+  and many apps ignore MPRIS Raise under Wayland); `p.raise()` only when no
+  window matches. `findPlayerWindowAddress` takes plain `{ address, appId,
+  title }` objects built from `Hyprland.toplevels` (`wayland.appId`, so no
+  `refreshToplevels` is needed).
 - `ShellIpc { target: "coverchy" }` with typed functions (Quickshell requires
   them), e.g. `function toggle(): string`:
 
@@ -121,6 +125,7 @@ Invalid values fall back to the defaults in `parseConfig`.
 | `toggleLayer()` | new layer | saves the flipped `layer` |
 | `cycleTheme()` | new theme | saves `nextTheme(config.theme)` |
 | `playPause()` / `next()` / `previous()` | `"ok"` | playback |
+| `openPlayer()` | `"ok"` | focuses the player's window (added in step 5) |
 
   The exact client command (`qs ipc call`, `qs -c … ipc call` or
   `omarchy-shell`) is checked during step 4 and documented in the README.
@@ -146,8 +151,8 @@ Decided 2026-12-11: the user records the combos in the settings window; no
 shortcut is bound by default.
 
 - **Storage:** `shortcuts` in `coverchy.json`, one entry per action:
-  `toggle`, `settings`, `playPause`, `next`, `previous`, `cycleTheme`,
-  `toggleLayer`. `parseConfig` keeps only known actions whose combo passes
+  `toggle`, `settings`, `playPause`, `next`, `previous`, `openPlayer`,
+  `cycleTheme`, `toggleLayer`. `parseConfig` keeps only known actions whose combo passes
   `sanitizeKeyCombo`.
 - **`sanitizeKeyCombo(text)`** (pure, tested): the combo goes into Lua code,
   so it is a trust boundary. Accept only `MOD + ... + KEY` with modifiers from

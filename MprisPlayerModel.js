@@ -129,6 +129,38 @@ function isFullscreenOnScreen(toplevels, workspaceId, hasFullscreen, specialWork
   return false
 }
 
+function normalizeAppName(name) {
+  return String(name === undefined || name === null ? "" : name).trim().toLowerCase().replace(/\.desktop$/, "")
+}
+
+// The Hyprland window of an MPRIS player, matched by the player's desktop
+// entry or identity: exact app id first, then app id containing the name
+// (org.mozilla.firefox), then window title. windows: [{ address, appId, title }].
+// Returns "0x..." or "" (the address goes into a Hyprland dispatch, so
+// anything that is not hex is refused).
+function findPlayerWindowAddress(windows, desktopEntry, identity) {
+  const names = [normalizeAppName(desktopEntry), normalizeAppName(identity)].filter(n => n.length > 0)
+  if (names.length === 0) return ""
+  const list = toList(windows)
+  const matchers = [
+    (w, n) => normalizeAppName(w.appId) === n,
+    (w, n) => n.length >= 3 && normalizeAppName(w.appId).indexOf(n) !== -1,
+    (w, n) => n.length >= 3 && normalizeAppName(w.title).indexOf(n) !== -1
+  ]
+  for (let m = 0; m < matchers.length; m++) {
+    for (let n = 0; n < names.length; n++) {
+      for (let i = 0; i < list.length; i++) {
+        const w = list[i]
+        if (!w || !matchers[m](w, names[n])) continue
+        let address = String(w.address || "").trim()
+        if (address && address.indexOf("0x") !== 0) address = "0x" + address
+        if (/^0x[0-9a-f]+$/i.test(address)) return address
+      }
+    }
+  }
+  return ""
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     defaultConfig: defaultConfig,
@@ -138,6 +170,7 @@ if (typeof module !== "undefined") {
     selectActivePlayer: selectActivePlayer,
     sanitizeArtUrl: sanitizeArtUrl,
     pickScreen: pickScreen,
-    isFullscreenOnScreen: isFullscreenOnScreen
+    isFullscreenOnScreen: isFullscreenOnScreen,
+    findPlayerWindowAddress: findPlayerWindowAddress
   }
 }

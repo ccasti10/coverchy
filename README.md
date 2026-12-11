@@ -126,6 +126,7 @@ o.bind("SUPER + SHIFT + ALT + M", "Coverchy: settings", "omarchy-shell coverchy 
 | `toggleLayer` | switch between `overlay` and `background` (saved) |
 | `cycleTheme` | switch to the next theme (saved) |
 | `playPause`, `next`, `previous` | control the player |
+| `openPlayer` | bring the player's window to the front (same as clicking the title) |
 
 ## Reporting a problem
 

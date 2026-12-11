@@ -89,7 +89,11 @@ defaults in `parseConfig`; never trust the file's content.
 `ShellIpc { target: "coverchy" }` in `Coverchy.qml`; call it with
 `omarchy-shell coverchy <method>` (`qs ipc` needs `-p $OMARCHY_PATH/shell`).
 Functions need typed returns (`function toggle(): string`). `hiddenByUser` is
-session-only. `saveSetting` copies the whole config, so any new key survives
+session-only. `openPlayer` focuses the player's window found by
+`findPlayerWindowAddress` (address validated as hex before it goes into the
+Lua dispatch). A `Hyprland.dispatch` fired in the first seconds after a shell
+restart can be lost, so test dispatches through IPC, not a startup timer.
+`saveSetting` copies the whole config, so any new key survives
 saves from the settings window.
 
 ## Gotchas (learned the hard way)

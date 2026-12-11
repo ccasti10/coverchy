@@ -172,6 +172,28 @@ run("nextTheme cycles through every theme and wraps around", () => {
   assert.strictEqual(theme, "vinyl")
 })
 
+run("findPlayerWindowAddress finds the player's Hyprland window", () => {
+  const wins = [
+    { address: "0x1a", appId: "kitty", title: "spotify-tui notes" },
+    { address: "0x2b", appId: "Spotify", title: "Spotify Premium" },
+    { address: "3c", appId: "org.mozilla.firefox", title: "YouTube" },
+    { address: "0x4d", appId: "brave-browser", title: "Music" }
+  ]
+  // exact app id beats a title that merely mentions it
+  assert.strictEqual(Model.findPlayerWindowAddress(wins, "spotify", "Spotify"), "0x2b")
+  // desktop entry with .desktop, app id containing the name, 0x added
+  assert.strictEqual(Model.findPlayerWindowAddress(wins, "firefox.desktop", "Mozilla Firefox"), "0x3c")
+  // identity when there is no desktop entry
+  assert.strictEqual(Model.findPlayerWindowAddress(wins, "", "Brave"), "0x4d")
+  // title as a last resort
+  assert.strictEqual(Model.findPlayerWindowAddress([{ address: "0x5e", appId: "electron", title: "Tidal - Song" }], "", "tidal"), "0x5e")
+  assert.strictEqual(Model.findPlayerWindowAddress(wins, "mpv", "mpv"), "")
+  assert.strictEqual(Model.findPlayerWindowAddress(wins, "", ""), "")
+  assert.strictEqual(Model.findPlayerWindowAddress(undefined, "spotify", ""), "")
+  // an address that is not hex never reaches the dispatch
+  assert.strictEqual(Model.findPlayerWindowAddress([{ address: "0x1\" })", appId: "mpv" }], "mpv", ""), "")
+})
+
 run("pickScreen returns null when there are no screens", () => {
   assert.strictEqual(Model.pickScreen([], ""), null)
   assert.strictEqual(Model.pickScreen(undefined, ""), null)

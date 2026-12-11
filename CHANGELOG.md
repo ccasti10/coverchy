@@ -15,6 +15,10 @@
 - Keyboard shortcuts: `omarchy-shell coverchy <method>` shows or hides the
   widget, opens the settings, switches layer or theme and controls playback.
   See *Keyboard shortcuts* in the README.
+- Clicking the title brings the player's window to the front even when it is
+  on another workspace or ignores the MPRIS *Raise* request: Coverchy finds
+  the window in Hyprland by the player's name and focuses it. Also available
+  as `omarchy-shell coverchy openPlayer`.
 - Saving from the settings window keeps keys it does not show (such as
   `avoidBar` and `hideInFullscreen`) instead of resetting them.
 
