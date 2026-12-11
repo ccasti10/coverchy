@@ -1,6 +1,6 @@
 # Three new skins: Tocadiscos, Polaroid, Cristal
 
-Status: approved (2026-12-11). Ships in 2.0.0 (the unreleased 1.4.0 becomes
+Status: implemented (2026-12-11). Ships in 2.0.0 (the unreleased 1.4.0 becomes
 2.0.0: the config loses `colorMode` and `accentColor`, and the UI changed).
 
 ## Intent

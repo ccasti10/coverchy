@@ -1,7 +1,18 @@
 # Changelog
 
-## 1.4.0
+## 2.0.0
 
+**Breaking:** the colors always follow the Omarchy theme, so `colorMode` and
+`accentColor` are no longer read (they are dropped from `coverchy.json` on the
+next save).
+
+- Three new themes: *Tocadiscos* (`turntable`: the record spins on a wood
+  turntable with the cover as its label, and the tonearm moves across the
+  record with the track's progress), *Polaroid* (`polaroid`: the cover as a
+  tilted instant photo, title and artist written in its margin, a new track
+  develops from grey to color) and *Cristal* (`glass`: a horizontal card on the
+  blurred cover, with the controls always shown).
+- New screenshots and preview.
 - The widget no longer sits under Omarchy's bar: it stays clear of any panel
   that reserves screen space (`avoidBar`, on by default; `false` restores the
   old behavior).

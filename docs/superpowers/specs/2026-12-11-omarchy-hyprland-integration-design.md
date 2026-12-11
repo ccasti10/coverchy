@@ -1,6 +1,6 @@
 # Deep Omarchy & Hyprland Integration (v1.4.0)
 
-Status: implemented and released as 1.4.0 (2026-12-11), step by step in the
+Status: implemented (2026-12-11), released as 2.0.0, step by step in the
 order of "Delivery order" below.
 
 ## Intent

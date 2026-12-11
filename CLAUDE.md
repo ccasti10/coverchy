@@ -30,7 +30,10 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `CoverTheme.qml` | Theme `cover`: cover art only |
 | `CdTheme.qml` | Theme `cd`: compact disc printed with the art (static) |
 | `CassetteTheme.qml` | Theme `cassette`: classic cassette, art on the paper label, reels spin |
-| `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes |
+| `TurntableTheme.qml` | Theme `turntable`: record on a wood turntable, art as the center label, tonearm angle from `position / length` (rest 0°, outer groove 30°, inner 48°) |
+| `PolaroidTheme.qml` | Theme `polaroid`: tilted instant photo, title / artist / progress written in the margin (no `TrackInfo`), develop effect on new art |
+| `GlassTheme.qml` | Theme `glass`: horizontal card on the blurred art (a 48 px `SizedImage` blurred by `MultiEffect`), `TrackInfo` with `infoWidth`/`ink` overrides, `Controls` with `alwaysShown` |
+| `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes; optional `infoWidth` / `ink` (default the theme's `discSize` / `inkColor`) |
 | `Controls.qml` | Prev / play-pause / next row of round buttons (play filled with `Color.accent`), shared by all themes; the square-cover themes place it at the bottom of the cover over a gradient, the others centered |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` (flat section) / `Segmented` / `Tile` / `SliderRow` / `SwitchRow` / `Chip` components drawn like mockup A (`docs/superpowers/specs/2026-12-11-controls-redesign-design.md`); not the shell kit, whose monospace theme font and bordered chips the user rejected (pure view; emits `changed(key, value)`) |

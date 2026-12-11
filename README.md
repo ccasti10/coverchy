@@ -14,18 +14,28 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   <img src="docs/screenshots/cd.png" alt="CD theme" height="260">
   <img src="docs/screenshots/cassette.png" alt="Cassette theme" height="260">
 </p>
+<p align="center">
+  <img src="docs/screenshots/turntable.png" alt="Tocadiscos theme" height="260">
+  <img src="docs/screenshots/polaroid.png" alt="Polaroid theme" height="260">
+  <img src="docs/screenshots/glass.png" alt="Cristal theme" height="180">
+</p>
 
 ## Features
 
-- **6 themes**: *Vinilo lateral* (the record peeks out of the sleeve's right
+- **9 themes**: *Vinilo lateral* (the record peeks out of the sleeve's right
   side), *Vinilo arriba* (it rises out of the top, the cover art is its label),
-  *Vinyl* (just the spinning record), *Cover* (just the cover art), *CD*
-  (a compact disc printed with the cover) and *Casete* (a classic cassette with
-  the cover on its paper label, whose reels turn). The records and reels turn
+  *Disco* (just the spinning record), *Carátula* (just the cover art), *CD*
+  (a compact disc printed with the cover), *Casete* (a classic cassette with
+  the cover on its paper label, whose reels turn), *Tocadiscos* (the record
+  spins on a wood turntable and the tonearm follows the track's progress),
+  *Polaroid* (the cover as a tilted instant photo with the title written in its
+  margin; a new track develops from grey to color) and *Cristal* (a horizontal
+  card on the blurred cover, controls always shown). The records and reels turn
   slowly (one turn every 5 s) only while music plays, and a pause keeps their
   position.
-- **Hover controls** over the cover: previous, play/pause, next, plus a speaker
-  icon and slider for the player's own volume.
+- **Hover controls** over the cover: round previous / next buttons and a
+  play/pause button in the Omarchy accent, plus a speaker icon and slider for
+  the player's own volume.
 - **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
 - **Left-click the title** to bring the player's window forward.
 - **Right-click settings window**: a
@@ -41,7 +51,7 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   the cover at the size it is drawn, and only polls the player while it plays.
 
 <p align="center">
-  <img src="docs/screenshots/settings-card.png" alt="Settings window" height="360">
+  <img src="docs/screenshots/settings-card.png" alt="Settings window" height="420">
   <img src="docs/screenshots/hover.png" alt="Controls shown on hover" height="300">
 </p>
 
@@ -87,7 +97,7 @@ over automatically the first time.
 
 | Key | Values | Default |
 |---|---|---|
-| `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"`, `"cd"`, `"cassette"` | `"vinyl"` |
+| `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"`, `"cd"`, `"cassette"`, `"turntable"`, `"polaroid"`, `"glass"` | `"vinyl"` |
 | `size` | `"s"` (140 px), `"m"` (200), `"l"` (280), `"xl"` (320) or a number 64-320: side of the cover | `"m"` |
 | `textAlign` | `"left"`, `"center"`, `"right"` | `"center"` |
 | `fontFamily` | an installed font family, `""` = the system font | `""` |
