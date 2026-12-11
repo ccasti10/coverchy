@@ -91,8 +91,6 @@ over automatically the first time.
 | `fontFamily` | an installed font family, `""` = the system font | `""` |
 | `fontSize` | title size in px (8-32), `0` = shell default; artist and time scale with it | `0` |
 | `showProgress` | `true` / `false` | `true` |
-| `accentColor` | `"#rrggbb"`: color of the *cassette* label stripe | `"#d9482b"` |
-| `colorMode` | `"classic"` (Sleeve's warm palette) or `"omarchy"`: text, the *cassette* stripe and the settings window follow the current Omarchy theme, live | `"classic"` |
 | `shadow` | `"none"`, `"subtle"`, `"regular"` or `"deep"` | `"regular"` |
 | `dimWhenPaused` | `true` fades the widget while paused (full again on hover) | `false` |
 | `corner` | `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"` | `"bottom-right"` |
@@ -102,6 +100,9 @@ over automatically the first time.
 | `hideInFullscreen` | with `"layer": "overlay"`, `true` hides the widget while a fullscreen window covers its screen (maximized windows do not count) | `true` |
 | `layer` | `"overlay"` (above windows) or `"background"` (behind them, like the wallpaper) | `"overlay"` |
 | `shortcuts` | key combos recorded in the settings window (*Atajos*), one per action: `toggle`, `settings`, `playPause`, `next`, `previous`, `openPlayer`, `cycleTheme`, `toggleLayer` | `{}` (none) |
+
+The colors always follow the current Omarchy theme (text, the *cassette*
+stripe and the settings window) and change with it.
 
 Invalid values fall back to the default. If you want a corner that is never in
 the way, use `"layer": "background"` or leave a margin around the widget.
@@ -115,10 +116,14 @@ next to it.
 
 Open the settings window (*Atajos*), press *Grabar* on an action and the
 combination you want: Coverchy binds it in Hyprland at once, with the
-description `Coverchy: <action>`. No shortcut is bound by default. The binds are
-runtime ones, so Coverchy applies them again when Hyprland reloads its config;
-a combination Hyprland already uses never reaches the window, so press a free
-one. A combination needs at least one modifier and a letter, digit or `F1`-`F24`.
+description `Coverchy: <action>`. No shortcut is bound by default. While you
+record, Hyprland's own shortcuts pause (an empty submap), so a combination that
+is already taken shows in red with the binding that uses it, and nothing is
+saved or replaced. Esc cancels and always restores Hyprland's shortcuts, as
+does 15 s without a valid combination. A combination needs at least one
+modifier and a letter, digit or `F1`-`F24`. The binds are runtime ones:
+Coverchy applies them again when Hyprland reloads its config, and removing one
+leaves any other binding of the same combination alone.
 
 Coverchy also answers IPC calls, so you can bind keys to it yourself in
 `~/.config/hypr/bindings.lua`:

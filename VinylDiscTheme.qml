@@ -39,7 +39,7 @@ Item {
   // Classic pressing palette: solid matte-black vinyl, a large cream label,
   // and a light spindle dot — a plain black record, not a colored one.
   readonly property color discColor: "#120f0d"
-  // Text color (TrackInfo.qml); Coverchy.qml binds it from colorMode.
+  // Text color (TrackInfo.qml); Coverchy.qml binds it to Color.foreground.
   property color inkColor: "#f5ead6"
   readonly property color labelColor: "#ece4d3"
   readonly property color labelInkColor: "#3a322b"

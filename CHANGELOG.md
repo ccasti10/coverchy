@@ -19,17 +19,20 @@
   on another workspace or ignores the MPRIS *Raise* request: Coverchy finds
   the window in Hyprland by the player's name and focuses it. Also available
   as `omarchy-shell coverchy openPlayer`.
-- `"colorMode": "omarchy"` makes the text, the *cassette* stripe and the
-  settings window follow the current Omarchy theme, and change with it. The
-  default `"classic"` keeps the warm Sleeve palette.
+- Coverchy always uses the current Omarchy theme's colors: the text, the
+  *cassette* stripe and the settings window follow it and change with it. The
+  warm Sleeve palette and the stripe color setting (`accentColor`) are gone.
 - Settings window: *Posición* now shows the monitor (first screen, the one with
   Hyprland's focus, or a named screen), the margin with the Omarchy gap as a
-  shortcut, and the integration switches; *Tema* has the palette (Clásica /
-  Omarchy).
+  shortcut, and the integration switches.
 - New section *Atajos*: record a keyboard shortcut for each action (show or hide,
   settings, playback, bring the player, next theme, layer) and Coverchy binds it
-  in Hyprland at once. Nothing is bound by default, and a combination Hyprland
-  already uses is refused.
+  in Hyprland at once. Nothing is bound by default. While recording, Hyprland's
+  own shortcuts pause, so a combination that is already taken is shown in red
+  with what uses it and is never saved or replaced. Esc cancels (and always
+  gives Hyprland its shortcuts back), as does 15 s without a valid combination.
+  Removing a Coverchy shortcut leaves any other binding of the same
+  combination alone.
 - Saving from the settings window keeps keys it does not show (such as
   `avoidBar` and `hideInFullscreen`) instead of resetting them.
 

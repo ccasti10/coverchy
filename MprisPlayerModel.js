@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, colorMode: "classic", shortcuts: {} }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, shortcuts: {} }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -16,7 +16,6 @@ const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover", "cd", "cassett
 const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 const VALID_SHADOWS = ["none", "subtle", "regular", "deep"]
-const VALID_COLOR_MODES = ["classic", "omarchy"]
 
 // The actions a keyboard shortcut can drive: the ShellIpc methods of Coverchy.qml.
 const SHORTCUT_ACTIONS = ["toggle", "settings", "playPause", "next", "previous", "openPlayer", "cycleTheme", "toggleLayer"]
@@ -45,7 +44,6 @@ function parseConfig(rawText) {
     if (family.length <= 64) cfg.fontFamily = family
   }
   if (typeof parsed.fontSize === "number" && Math.round(parsed.fontSize) >= 8 && Math.round(parsed.fontSize) <= 32) cfg.fontSize = Math.round(parsed.fontSize)
-  if (typeof parsed.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor.trim())) cfg.accentColor = parsed.accentColor.trim().toLowerCase()
   if (typeof parsed.showProgress === "boolean") cfg.showProgress = parsed.showProgress
   if (typeof parsed.margin === "number" && parsed.margin >= 0 && parsed.margin <= 200) cfg.margin = parsed.margin
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)
@@ -57,7 +55,6 @@ function parseConfig(rawText) {
   if (VALID_SHADOWS.indexOf(parsed.shadow) !== -1) cfg.shadow = parsed.shadow
   if (typeof parsed.dimWhenPaused === "boolean") cfg.dimWhenPaused = parsed.dimWhenPaused
   if (typeof parsed.avoidBar === "boolean") cfg.avoidBar = parsed.avoidBar
-  if (VALID_COLOR_MODES.indexOf(parsed.colorMode) !== -1) cfg.colorMode = parsed.colorMode
   if (typeof parsed.hideInFullscreen === "boolean") cfg.hideInFullscreen = parsed.hideInFullscreen
 
   // shortcuts: { action: "SUPER + SHIFT + M" }; unknown actions and combos
@@ -134,44 +131,77 @@ function findBindingConflict(bindings, key, mask) {
   return null
 }
 
-// The combo of a bind from `hyprctl binds -j` ({ modmask, key }), written
-// like the config's ("SUPER + SHIFT + M"), or "" when it is not a combo
-// Coverchy could have made.
-function comboFromBind(bind) {
-  if (!bind) return ""
-  const mask = (Number(bind.modmask) || 0) & ~128
-  const mods = Object.keys(HYPR_MODS).filter(m => (mask & HYPR_MODS[m]) !== 0)
-  return sanitizeKeyCombo(mods.concat([String(bind.key || "")]).join(" + "))
+// The Hyprland submap active while a shortcut is recorded: it has no binds
+// but Escape, so every other combo, taken ones included, reaches the window.
+const RECORD_SUBMAP = "coverchy-record"
+
+// How the settings window and its messages name each action.
+const SHORTCUT_LABELS = {
+  toggle: "Mostrar u ocultar", settings: "Ajustes", playPause: "Reproducir / pausa",
+  next: "Pista siguiente", previous: "Pista anterior", openPlayer: "Traer reproductor",
+  cycleTheme: "Siguiente estilo", toggleLayer: "Cambiar de capa"
 }
 
-// What to change in Hyprland so Coverchy's binds (description "Coverchy:
-// <action>") match `shortcuts`: { unbind: [combo], bind: [{ action, combo }] }.
-// A bind already in place is kept; a duplicate (two binds of one action) is
-// unbound and bound again, since hl.unbind removes every bind of a combo.
-function planShortcutBinds(binds, shortcuts) {
+// Why a recorded combo cannot be saved for `action`, or "" when it can.
+// binds: `hyprctl binds -j`. Only the global binds count (not those of a
+// submap, such as the recording one), and the action's own bind does not.
+function shortcutProblem(binds, action, combo) {
+  const parsed = comboKeyMask(combo)
+  if (parsed === "") return "Usa al menos un modificador (SUPER, CTRL, ALT o SHIFT) y una letra, un número o F1-F24."
+  const others = toList(binds).filter(b => b && !b.submap && b.description !== "Coverchy: " + action)
+  const found = findBindingConflict(others, parsed.key, parsed.mask)
+  if (!found) return ""
+  const description = String(found.description || "")
+  const owner = description.indexOf("Coverchy: ") === 0
+    ? "Coverchy: " + (SHORTCUT_LABELS[description.slice(10)] || description.slice(10))
+    : (description || "otro atajo de Hyprland")
+  return sanitizeKeyCombo(combo) + " ya está asignado a «" + owner + "»."
+}
+
+// The Lua that makes Hyprland's binds match `shortcuts`, run with
+// `hyprctl eval`. The handles live in Hyprland's Lua state, so a bind is
+// removed with handle:remove(), which (unlike hl.unbind) leaves any other
+// bind of the same combo alone. Hyprland drops that state together with the
+// binds when it reloads its config, and keeps both across a shell restart,
+// so the handles always match the binds. It also defines the recording
+// submap once (defining it twice duplicates its binds). Combos are
+// sanitized and actions come from a fixed list, so nothing here can end a
+// Lua string. `hyprctl eval` prints only "ok" for a return value, so
+// failures come back through error().
+function shortcutSyncScript(shortcuts) {
   const wanted = shortcuts && typeof shortcuts === "object" ? shortcuts : {}
-  const unbind = []
-  const kept = {}
-  for (const b of toList(binds)) {
-    const description = b ? String(b.description || "") : ""
-    if (description.indexOf("Coverchy: ") !== 0) continue
-    const action = description.slice("Coverchy: ".length)
-    const combo = comboFromBind(b)
-    if (combo === "") continue
-    const target = comboKeyMask(wanted[action])
-    const same = target !== "" && target.key === normalizeKeyName(b.key) && target.mask === ((Number(b.modmask) || 0) & ~128)
-    if (same && !kept[action]) kept[action] = true
-    else if (unbind.indexOf(combo) === -1) {
-      unbind.push(combo)
-      if (same) kept[action] = false
-    }
-  }
-  const bind = []
-  for (const action of SHORTCUT_ACTIONS) {
-    const combo = sanitizeKeyCombo(wanted[action])
-    if (combo !== "" && !kept[action]) bind.push({ action: action, combo: combo })
-  }
-  return { unbind: unbind, bind: bind }
+  const entries = SHORTCUT_ACTIONS.map(a => {
+    const combo = sanitizeKeyCombo(wanted[a])
+    return combo === "" ? null : a + ' = "' + combo + '"'
+  }).filter(e => e !== null)
+  return [
+    'coverchy_binds = coverchy_binds or {}',
+    'coverchy_combos = coverchy_combos or {}',
+    'if not coverchy_record_submap then',
+    '  hl.define_submap("' + RECORD_SUBMAP + '", function()',
+    '    hl.bind("Escape", function() hl.dispatch(hl.dsp.submap("reset")); hl.dispatch(hl.dsp.exec_cmd("omarchy-shell coverchy cancelRecording")) end, { description = "Coverchy: cancelar grabación" })',
+    '  end)',
+    '  coverchy_record_submap = true',
+    'end',
+    'local wanted = { ' + entries.join(", ") + ' }',
+    'local failed = {}',
+    'for _, action in ipairs({ "' + SHORTCUT_ACTIONS.join('", "') + '" }) do',
+    '  local h = coverchy_binds[action]',
+    '  local alive = h ~= nil and tostring(h) ~= "HL.Keybind(expired)"',
+    '  local combo = wanted[action]',
+    '  if not (alive and coverchy_combos[action] == combo) then',
+    '    if alive then h:remove() end',
+    '    coverchy_binds[action] = nil',
+    '    coverchy_combos[action] = nil',
+    '    if combo then',
+    '      local ok, handle = pcall(hl.bind, combo, hl.dsp.exec_cmd("omarchy-shell coverchy " .. action), { description = "Coverchy: " .. action })',
+    '      if ok then coverchy_binds[action] = handle; coverchy_combos[action] = combo else table.insert(failed, combo) end',
+    '    end',
+    '  end',
+    'end',
+    'if #failed > 0 then error("COVERCHY_FAILED:" .. table.concat(failed, ", ")) end',
+    ''
+  ].join("\n")
 }
 
 // Quickshell hands us QML sequence wrappers (e.g. Quickshell.screens,
@@ -293,7 +323,9 @@ if (typeof module !== "undefined") {
     normalizeKeyName: normalizeKeyName,
     comboKeyMask: comboKeyMask,
     findBindingConflict: findBindingConflict,
-    comboFromBind: comboFromBind,
-    planShortcutBinds: planShortcutBinds
+    SHORTCUT_LABELS: SHORTCUT_LABELS,
+    RECORD_SUBMAP: RECORD_SUBMAP,
+    shortcutProblem: shortcutProblem,
+    shortcutSyncScript: shortcutSyncScript
   }
 }

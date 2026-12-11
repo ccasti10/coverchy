@@ -48,7 +48,8 @@ Checked against the installed shell (`/usr/share/omarchy/shell`):
    turns true, and ignore settings requests while locked.
 4. **IPC (`ShellIpc`, target `coverchy`)** for Hyprland bindings.
 5. **Open the player through Hyprland** when MPRIS `canRaise` is false.
-6. **Optional Omarchy palette** (`colorMode: "classic" | "omarchy"`).
+6. **Omarchy palette, always** (decided 2026-12-11: no `colorMode`, no
+   `accentColor`; first shipped as an option, then made the only palette).
 7. **Settings UI** for monitor, margin and the integration switches, plus a
    section *Atajos* where the user records their own keyboard shortcuts.
 8. **Diagnostics and docs**: layer rules in `tools/diagnose.sh`, bindings in
@@ -65,8 +66,8 @@ Checked against the installed shell (`/usr/share/omarchy/shell`):
 
 ## Non-goals
 
-- No forced theme: `colorMode` defaults to `"classic"`. The hover controls
-  keep `#f5ead6` ink on their dark scrim in both modes.
+- No palette choice: the colors always follow the Omarchy theme. The hover
+  controls keep `#f5ead6` ink on their dark scrim.
 - No layer switching on window events (a layer change rebuilds the surface).
 - No bar widget kind: Coverchy stays a `"service"` plugin.
 - No writes inside the plugin folder; config stays in
@@ -81,7 +82,6 @@ Checked against the installed shell (`/usr/share/omarchy/shell`):
 | `monitor` | `""` (first) \| `"focused"` \| output name (max 64 chars) | `""` | 1 |
 | `avoidBar` | boolean | `true` | 1 |
 | `hideInFullscreen` | boolean | `true` | 2 |
-| `colorMode` | `"classic"` \| `"omarchy"` | `"classic"` | 6 |
 | `shortcuts` | object: IPC method → key combo (`"SUPER + SHIFT + M"`) | `{}` (none) | 7 |
 
 Invalid values fall back to the defaults in `parseConfig`.
@@ -132,16 +132,14 @@ Invalid values fall back to the defaults in `parseConfig`.
 
 ## Themes and settings window
 
-- Theme contract: `inkColor` stops being `readonly` so `Coverchy.qml` can bind
-  it to `Color.foreground` in `"omarchy"` mode; `accentColor` gets
-  `Color.accent`. Update the contract in `CLAUDE.md`.
-- `SettingsPanel.qml` palette in `"omarchy"` mode: `bg` `Color.popups.background`,
-  `ink` `Color.popups.text`, `accent` `Color.accent`, `accentInk`
-  `Color.background`. Borders stay `Qt.alpha(ink, …)`, so they follow the
-  ink. Implemented in step 6; the *Paleta* card comes in step 7.
+- Theme contract: `inkColor` is bound by `Coverchy.qml` to `Color.foreground`;
+  `accentColor` (the cassette stripe) to `Color.accent`.
+- `SettingsPanel.qml` palette: `bg` `Color.popups.background`, `ink`
+  `Color.popups.text`, `accent` `Color.accent`, `accentInk` `Color.background`,
+  errors `Color.urgent`. Borders stay `Qt.alpha(ink, …)`, so they follow the
+  ink. The *Paleta* and *Color de la franja* cards are gone.
 - The record grooves, gloss and placeholder glyph keep a fixed `#f5ead6`:
   a dark theme foreground on the black record would hide them.
-- Section *Tema*: card **Paleta** (Clásica / Omarchy).
 - Section *Posición*: **Monitor** (Primero, Monitor activo, each screen),
   **Margen** (slider 0-200 + chip "Gap de Omarchy" = `Style.gapsOut`),
   **Integración** (switches "Evitar la barra de Omarchy", "Ocultar en pantalla
@@ -162,27 +160,31 @@ shortcut is bound by default.
   `SUPER SHIFT CTRL ALT` (each once, normalized order) and one key matching
   `^[A-Za-z0-9_]{1,24}$` (letters, digits, F1-F24, XF86 names); at least one
   modifier unless the key is an XF86 key. Anything else returns `""`.
-- **Applying:** Coverchy runs one `hyprctl eval` script through a `Process`
-  (argument array, no shell) with
-  `hl.bind("<combo>", hl.dsp.exec_cmd("omarchy-shell coverchy <method>"), { description = "Coverchy: <action>" })`.
-  Each sync first reads `hyprctl binds -j` and `planShortcutBinds` keeps the
-  binds already in place, unbinds Coverchy's binds that no longer match and
-  binds the missing ones. Verified on Hyprland 0.57.2: `hl.bind` /
-  `hl.unbind` work through `eval`; `hl.unbind("<combo>")` removes every bind
-  of the combo; an unknown key fails with `Unknown key` (reported in the
-  window). Runtime binds outlive a shell restart and vanish when Hyprland
-  reloads its config, so a sync runs on config load and change and on the
-  `configreloaded` raw event.
-- **Conflicts:** before saving, compare against `hyprctl binds -j`
-  (`modmask` + `key`); a taken combo is refused with a message naming the
-  existing binding's description. Coverchy only unbinds combos one of its own
-  binds uses.
-- **Recording UI:** section *Atajos* in `SettingsPanel.qml`, one row per
-  action with the current combo, *Grabar* and *Quitar*. While recording, the
-  settings window takes keyboard focus (`WlrKeyboardFocus.OnDemand` only
-  during recording, `None` otherwise); Escape cancels; the first non-modifier
-  key ends the recording. A combo Hyprland already uses never reaches the
-  window, so the row says to press a free combination.
+- **Applying:** one `hyprctl eval` script (`shortcutSyncScript`, argument
+  array, no shell) keeps the bind handles in Hyprland's Lua state
+  (`coverchy_binds[action] = hl.bind(combo, hl.dsp.exec_cmd("omarchy-shell
+  coverchy <method>"), { description = "Coverchy: <action>" })`) and removes a
+  bind with `handle:remove()`, which leaves other binds of the same combo
+  alone (`hl.unbind("<combo>")` removes them all, so it is never used).
+  Verified on Hyprland 0.57.2: the Lua state and the binds outlive a shell
+  restart and are both dropped by `hyprctl reload`, so a sync on config load
+  and change and on `configreloaded` is idempotent. `hyprctl eval` prints only
+  `ok` for a return value; failures come back through `error()` and show in
+  the window.
+- **Validation while recording** (decided 2026-12-11): a combo Hyprland
+  already uses would never reach the window, so recording puts Hyprland in the
+  empty submap `coverchy-record`. Every key then reaches the window and
+  `shortcutProblem` checks it against the global binds of `hyprctl binds -j`
+  (Coverchy's other actions included, named by their label). A taken or
+  modifier-less combo shows a red message and the row keeps recording: nothing
+  is saved or replaced. A free combo is saved.
+- **Leaving the submap:** the submap's only bind, Escape, resets it inside
+  Hyprland and calls `cancelRecording`, so a dead shell cannot leave Hyprland
+  without its bindings. Coverchy also resets it on save, cancel, closing the
+  window, session lock and after 15 s without a valid combo.
+- **Recording UI:** section *Atajos*, one row per action with the current
+  combo, *Grabar* / *Cancelar* and *Quitar*. While recording the settings
+  window takes the keyboard (a short `Exclusive` prime, then `OnDemand`).
 - The README keeps the `bindings.lua` example as the alternative for users who
   manage their own Hyprland config.
 
@@ -193,9 +195,9 @@ shortcut is bound by default.
 3. Settings window closes on session lock.
 4. `ShellIpc` (`nextTheme`, tests).
 5. `openPlayer()` Hyprland fallback (`findPlayerWindowAddress`, tests).
-6. `colorMode: "omarchy"`.
-7. Settings UI: Monitor, Margen, Integración, Paleta, Atajos (`shortcuts`,
-   `sanitizeKeyCombo`, tests).
+6. Omarchy palette (made the only one in step 7).
+7. Settings UI: Monitor, Margen, Integración, Atajos (`shortcuts`,
+   `sanitizeKeyCombo`, `shortcutProblem`, `shortcutSyncScript`, tests).
 8. `tools/diagnose.sh` layer rules, README bindings, CHANGELOG, version 1.4.0.
 
 ## Verification

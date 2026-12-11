@@ -20,12 +20,10 @@ run("defaultConfig returns the expected shape", () => {
     fontFamily: "",
     fontSize: 0,
     showProgress: true,
-    accentColor: "#d9482b",
     shadow: "regular",
     dimWhenPaused: false,
     avoidBar: true,
     hideInFullscreen: true,
-    colorMode: "classic",
     shortcuts: {}
   })
 })
@@ -196,11 +194,6 @@ run("findPlayerWindowAddress finds the player's Hyprland window", () => {
   assert.strictEqual(Model.findPlayerWindowAddress([{ address: "0x1\" })", appId: "mpv" }], "mpv", ""), "")
 })
 
-run("parseConfig accepts the two color modes and ignores others", () => {
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ colorMode: "omarchy" })).colorMode, "omarchy")
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ colorMode: "neon" })).colorMode, "classic")
-})
-
 run("pickScreen returns null when there are no screens", () => {
   assert.strictEqual(Model.pickScreen([], ""), null)
   assert.strictEqual(Model.pickScreen(undefined, ""), null)
@@ -254,11 +247,10 @@ run("parseConfig accepts the cd and cassette themes", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: "cassette" })).theme, "cassette")
 })
 
-run("parseConfig accepts a #rrggbb accentColor and rejects anything else", () => {
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: "#2F5BD8" })).accentColor, "#2f5bd8")
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: "red" })).accentColor, "#d9482b")
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: "#12345" })).accentColor, "#d9482b")
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ accentColor: 7 })).accentColor, "#d9482b")
+run("parseConfig drops the removed colorMode and accentColor keys", () => {
+  const cfg = Model.parseConfig(JSON.stringify({ colorMode: "classic", accentColor: "#2f5bd8" }))
+  assert.strictEqual(cfg.colorMode, undefined)
+  assert.strictEqual(cfg.accentColor, undefined)
 })
 
 run("parseConfig accepts fontFamily and fontSize within limits", () => {
@@ -341,26 +333,31 @@ run("findBindingConflict finds the same key and modifiers", () => {
   assert.strictEqual(Model.findBindingConflict([{ modmask: 193, key: "M", description: "Locked" }], "M", 65).description, "Locked")
 })
 
-run("comboFromBind writes a hyprctl bind like the config", () => {
-  assert.strictEqual(Model.comboFromBind({ modmask: 65, key: "M" }), "SUPER + SHIFT + M")
-  assert.strictEqual(Model.comboFromBind({ modmask: 193, key: "F5" }), "SUPER + SHIFT + F5")
-  assert.strictEqual(Model.comboFromBind({ modmask: 0, key: "XF86AudioPlay" }), "XF86AudioPlay")
-  assert.strictEqual(Model.comboFromBind({ modmask: 64, key: "[" }), "")
-  assert.strictEqual(Model.comboFromBind(null), "")
+run("shortcutProblem refuses taken or modifier-less combos", () => {
+  const binds = [
+    { modmask: 64, key: "Q", description: "Close window", submap: "" },
+    { modmask: 65, key: "M", description: "Coverchy: next", submap: "" },
+    { modmask: 65, key: "K", description: "Inside a submap", submap: "resize" }
+  ]
+  assert.strictEqual(Model.shortcutProblem(binds, "toggle", "SUPER + Q"), "SUPER + Q ya está asignado a «Close window».")
+  // Another Coverchy action is named with its label.
+  assert.strictEqual(Model.shortcutProblem(binds, "toggle", "SUPER + SHIFT + M"), "SUPER + SHIFT + M ya está asignado a «Coverchy: Pista siguiente».")
+  // The action's own combo, submap binds and free combos are fine.
+  assert.strictEqual(Model.shortcutProblem(binds, "next", "SUPER + SHIFT + M"), "")
+  assert.strictEqual(Model.shortcutProblem(binds, "toggle", "SUPER + SHIFT + K"), "")
+  assert.strictEqual(Model.shortcutProblem(binds, "toggle", "SUPER + SHIFT + J"), "")
+  assert.ok(Model.shortcutProblem(binds, "toggle", "M").indexOf("modificador") !== -1)
+  assert.ok(Model.shortcutProblem([], "toggle", 'SUPER + A") os.exit()').indexOf("modificador") !== -1)
 })
 
-run("planShortcutBinds changes only what differs from Hyprland", () => {
-  const own = (mask, key, action) => ({ modmask: mask, key: key, description: "Coverchy: " + action })
-  const plan = (binds, shortcuts) => Model.planShortcutBinds(binds, shortcuts)
-  // First start: bind what the config has.
-  assert.deepStrictEqual(plan([], { toggle: "SUPER + SHIFT + M" }), { unbind: [], bind: [{ action: "toggle", combo: "SUPER + SHIFT + M" }] })
-  // Shell restart: the bind outlived the shell, so nothing to do.
-  assert.deepStrictEqual(plan([own(65, "M", "toggle")], { toggle: "SUPER + SHIFT + M" }), { unbind: [], bind: [] })
-  // Removed and changed shortcuts.
-  assert.deepStrictEqual(plan([own(65, "M", "toggle")], {}), { unbind: ["SUPER + SHIFT + M"], bind: [] })
-  assert.deepStrictEqual(plan([own(65, "M", "toggle")], { toggle: "SUPER + F5" }), { unbind: ["SUPER + SHIFT + M"], bind: [{ action: "toggle", combo: "SUPER + F5" }] })
-  // A duplicate is cleared and bound once.
-  assert.deepStrictEqual(plan([own(65, "M", "toggle"), own(65, "M", "toggle")], { toggle: "SUPER + SHIFT + M" }), { unbind: ["SUPER + SHIFT + M"], bind: [{ action: "toggle", combo: "SUPER + SHIFT + M" }] })
-  // Bindings that are not Coverchy's are never touched.
-  assert.deepStrictEqual(plan([{ modmask: 64, key: "Q", description: "Close window" }], {}), { unbind: [], bind: [] })
+run("shortcutSyncScript binds only sanitized combos of known actions", () => {
+  const script = Model.shortcutSyncScript({ toggle: "super + shift + m", bogus: "SUPER + Q", next: 'SUPER + A") os.exit() --' })
+  assert.ok(script.indexOf('local wanted = { toggle = "SUPER + SHIFT + m" }') !== -1)
+  assert.strictEqual(script.indexOf("os.exit"), -1)
+  assert.strictEqual(script.indexOf("bogus"), -1)
+  // Handles, never hl.unbind (it would remove other binds of the combo).
+  assert.ok(script.indexOf("h:remove()") !== -1)
+  assert.strictEqual(script.indexOf("hl.unbind"), -1)
+  assert.ok(script.indexOf('hl.define_submap("coverchy-record"') !== -1)
+  assert.ok(Model.shortcutSyncScript(null).indexOf("local wanted = {  }") !== -1)
 })

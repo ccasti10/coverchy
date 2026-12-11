@@ -8,7 +8,7 @@ import qs.Ui
 // of the paper label; the tape window sits inside the label, as on a real
 // tape. The tape pack on each reel follows the song's progress (the left reel
 // empties while the right one fills), and the reels turn while playing (the
-// same pausable spin as the disc themes). The label stripe takes `accentColor`.
+// same pausable spin as the disc themes). The label stripe takes `accentColor` (the Omarchy accent).
 Item {
   id: root
   property string title: ""
@@ -42,7 +42,7 @@ Item {
   signal seekRequested(real seconds)
 
   readonly property bool hasArt: root.artUrl !== ""
-  // Text color (TrackInfo.qml); Coverchy.qml binds it from colorMode.
+  // Text color (TrackInfo.qml); Coverchy.qml binds it to Color.foreground.
   property color inkColor: "#f5ead6"
   readonly property color shellColor: "#2b2931"
   readonly property color shellEdgeColor: "#4c4955"

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import "MprisPlayerModel.js" as Model
 
 // Settings window opened with a right click on the widget, laid out like
 // Sleeve's preferences: a section sidebar and titled cards with tiles, a
@@ -15,7 +16,6 @@ Item {
   property string fontFamily: ""
   property int fontSize: 0
   property bool showProgress: true
-  property string accentColor: "#d9482b"
   property bool diagnosticsCopied: false
   property string corner: "bottom-right"
   property string layerMode: "overlay"
@@ -34,14 +34,15 @@ Item {
   signal shortcutRemoved(string action)
   signal recordingChanged(bool recording)
 
-  // The action being recorded (""), and why a combo was refused (from
-  // Coverchy.qml). A refused combo keeps the row recording; a saved one
-  // changes `shortcuts`, which ends it.
+  // The action being recorded (""). Coverchy.qml owns the recording itself
+  // (submap, timeout, Escape): when it ends there, the row stops too.
   property string recordingAction: ""
+  property bool recordingActive: false
   property string shortcutNotice: ""
   onRecordingActionChanged: root.recordingChanged(recordingAction !== "")
-  onShortcutsChanged: recordingAction = ""
+  onRecordingActiveChanged: if (!recordingActive) recordingAction = ""
   onSectionChanged: recordingAction = ""
+  readonly property color errorColor: Color.urgent
 
   signal changed(string key, var value)
   signal closeRequested()
@@ -62,14 +63,11 @@ Item {
     return out
   }
 
-  // "classic": Sleeve's warm palette; "omarchy": the current Omarchy theme's
-  // popup colors, live.
-  property string colorMode: "classic"
-  readonly property bool omarchyColors: colorMode === "omarchy"
-  readonly property color bg: omarchyColors ? Color.popups.background : "#1b1714"
-  readonly property color ink: omarchyColors ? Color.popups.text : "#f5ead6"
-  readonly property color accent: omarchyColors ? Color.accent : "#ece4d3"
-  readonly property color accentInk: omarchyColors ? Color.background : "#2a231d"
+  // The current Omarchy theme's popup colors, live.
+  readonly property color bg: Color.popups.background
+  readonly property color ink: Color.popups.text
+  readonly property color accent: Color.accent
+  readonly property color accentInk: Color.background
   readonly property int sidebarWidth: 176
   readonly property int gap: 10
 
@@ -84,21 +82,10 @@ Item {
     { id: "help", label: "Ayuda", icon: 0xF02D7 }
   ]
 
-  // The action names of coverchy.json, as the Atajos card labels them.
-  readonly property var shortcutLabels: ({
-    toggle: "Mostrar u ocultar",
-    settings: "Ajustes",
-    playPause: "Reproducir / pausa",
-    next: "Pista siguiente",
-    previous: "Pista anterior",
-    openPlayer: "Traer reproductor",
-    cycleTheme: "Siguiente estilo",
-    toggleLayer: "Cambiar de capa"
-  })
+  readonly property var shortcutLabels: Model.SHORTCUT_LABELS
 
   // A key event as a combo for hyprctl: "SUPER + SHIFT + M". Letters, digits
-  // and F1-F24 only; "" for a lone modifier or any other key. A key alone
-  // gives a combo sanitizeKeyCombo refuses, so it is not saved.
+  // and F1-F24 only; "" for a lone modifier or any other key.
   function comboFromEvent(event) {
     var key = event.key
     var name = ""
@@ -230,70 +217,6 @@ Item {
                 selected: root.theme === modelData.value
                 onClicked: root.changed("theme", modelData.value)
                 ThemeIcon { anchors.centerIn: parent; kind: modelData.value }
-              }
-            }
-          }
-        }
-
-        Card {
-          id: paletteCard
-          title: "Paleta"
-          visible: root.section === "theme"
-          Row {
-            spacing: root.gap
-            Repeater {
-              model: [
-                { value: "classic", label: "Clásica" },
-                { value: "omarchy", label: "Omarchy" }
-              ]
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(paletteCard.innerWidth, 2)
-                label: modelData.label
-                selected: root.colorMode === modelData.value
-                onClicked: root.changed("colorMode", modelData.value)
-                // Background, text and accent of the palette.
-                Row {
-                  anchors.centerIn: parent
-                  spacing: 6
-                  Repeater {
-                    model: modelData.value === "omarchy" ? [Color.popups.background, Color.popups.text, Color.accent] : ["#1b1714", "#f5ead6", "#d9482b"]
-                    delegate: Rectangle {
-                      required property color modelData
-                      width: 18
-                      height: 18
-                      radius: 9
-                      color: modelData
-                      border.width: 1
-                      border.color: Qt.alpha(root.ink, 0.3)
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        Card {
-          title: "Color de la franja"
-          visible: root.section === "theme" && root.theme === "cassette"
-          Row {
-            spacing: 10
-            Repeater {
-              model: ["#d9482b", "#2f5bd8", "#e8a317", "#2f9e6b", "#e0568c", "#e9e4d8"]
-              delegate: Rectangle {
-                required property string modelData
-                width: 30
-                height: 30
-                radius: 15
-                color: modelData
-                border.width: root.accentColor === modelData ? 2 : 1
-                border.color: root.accentColor === modelData ? root.ink : Qt.alpha(root.ink, 0.25)
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: root.changed("accentColor", parent.modelData)
-                }
               }
             }
           }
@@ -630,7 +553,7 @@ Item {
             textFormat: Text.PlainText
             width: shortcutsCard.innerWidth
             wrapMode: Text.WordWrap
-            text: "Pulsa Grabar y luego la combinación; Coverchy la activa en Hyprland al momento. Una combinación que Hyprland ya usa no llega a esta ventana: elige una libre. Esc cancela."
+            text: "Pulsa Grabar y luego la combinación; Coverchy la activa en Hyprland al momento. Mientras grabas, los atajos de Hyprland se pausan: una combinación que ya existe se rechaza y no se reemplaza. Esc cancela."
             color: root.ink
             opacity: 0.7
             font.pixelSize: Style.font.caption + 1
@@ -643,6 +566,7 @@ Item {
               label: root.shortcutLabels[modelData] || modelData
               combo: root.shortcuts[modelData] || ""
               recording: root.recordingAction === modelData
+              refused: root.recordingAction === modelData && root.shortcutNotice !== ""
               onRecord: root.recordingAction = modelData
               onCancelRecord: root.recordingAction = ""
               onRecorded: (combo) => root.shortcutRecorded(modelData, combo)
@@ -655,7 +579,7 @@ Item {
             wrapMode: Text.WordWrap
             visible: root.shortcutNotice !== ""
             text: root.shortcutNotice
-            color: root.accent
+            color: root.errorColor
             font.pixelSize: Style.font.caption + 1
           }
         }
@@ -1015,13 +939,16 @@ Item {
   }
 
   // One shortcut: its label, the combo in use, and Grabar / Quitar. While
-  // `recording` it holds the keyboard focus and turns the first key with at
-  // least one modifier into recorded(combo). Escape cancels.
+  // `recording` it holds the keyboard focus and turns each key (with its
+  // modifiers) into recorded(combo). Escape never gets here: the recording
+  // submap handles it in Hyprland.
   component ShortcutRow: Row {
     id: row
     property string label: ""
     property string combo: ""
     property bool recording: false
+    // The last combo pressed was refused: the box turns red.
+    property bool refused: false
     signal record()
     signal cancelRecord()
     signal recorded(string combo)
@@ -1046,9 +973,9 @@ Item {
       height: 28
       anchors.verticalCenter: parent.verticalCenter
       radius: 8
-      color: row.recording ? Qt.alpha(root.accent, 0.18) : Qt.alpha(root.ink, 0.07)
-      border.width: 1
-      border.color: row.recording ? root.accent : Qt.alpha(root.ink, 0.12)
+      color: row.refused ? Qt.alpha(root.errorColor, 0.18) : row.recording ? Qt.alpha(root.accent, 0.18) : Qt.alpha(root.ink, 0.07)
+      border.width: row.refused ? 2 : 1
+      border.color: row.refused ? root.errorColor : row.recording ? root.accent : Qt.alpha(root.ink, 0.12)
 
       Text {
         textFormat: Text.PlainText
@@ -1082,8 +1009,9 @@ Item {
       if (!row.recording) return
       event.accepted = true
       if (event.key === Qt.Key_Escape) { row.cancelRecord(); return }
+      // Coverchy.qml says why a combo is refused (no modifier, taken).
       var combo = root.comboFromEvent(event)
-      if (combo.indexOf(" + ") !== -1) row.recorded(combo)
+      if (combo !== "") row.recorded(combo)
     }
   }
 

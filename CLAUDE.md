@@ -44,7 +44,7 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
 (`themeFile` picks the file from `config.theme`). It must expose:
 
 - inputs: `title artist album artUrl playing canNext canPrev position length
-  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize accentColor
+  canSeek volume volumeSupported textAlign fontFamily fontSize showProgress discSize accentColor (`Color.accent`)
   shadowStrength` (0 none, 0.5, 1 = the theme's own shadow, 1.6; multiplies its shadow opacity)
 - signals: `playPauseRequested nextRequested previousRequested settingsRequested
   seekRequested(real) volumeRequested(real) openPlayerRequested`
@@ -52,8 +52,8 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
   takes clicks, the transparent padding is click-through)
 - `implicitWidth` / `implicitHeight` (the window sizes itself from them)
 - `inkColor` (text color, read by `TrackInfo.qml`): a plain `property`, bound
-  by `Coverchy.qml` (`#f5ead6`, or `Color.foreground` with `colorMode:
-  "omarchy"`). The record, sleeve and placeholder glyph keep a fixed
+  by `Coverchy.qml` to `Color.foreground`. The palette is always Omarchy's (no
+  `colorMode`, no `accentColor` key). The record, sleeve and placeholder glyph keep a fixed
   `#f5ead6`: they are dark whatever the palette.
 
 The shared parts take the theme itself and read the contract from it, so a
@@ -79,11 +79,10 @@ the theme tiles in `SettingsPanel.qml` (with a `ThemeIcon` drawing), add a test 
 `layer` (overlay|background), `corner`, `margin`, `monitor` (name, `focused` = Hyprland's
 focused monitor, frozen while the settings window is open, or `""` = first), `avoidBar`
 (bool; `ExclusionMode.Normal` vs `Ignore`, so the compositor clears the bar),
-`colorMode` (classic|omarchy; ink, accent and the settings window palette),
 `hideInFullscreen` (bool, overlay only; `isFullscreenOnScreen` ports Omarchy's
 `BarModel.fullscreenOn`, fed by Hyprland raw events), `size`
 (s|m|l|xl or 64-320, clamped), `theme`, `textAlign` (left|center|right), `fontFamily`,
-`fontSize` (8-32, 0 = default), `showProgress`, `accentColor` (`#rrggbb`, used by the cassette stripe), `shadow`
+`fontSize` (8-32, 0 = default), `showProgress`, `shadow`
 (none|subtle|regular|deep), `dimWhenPaused` (bool; `Coverchy.qml` fades the
 whole theme Loader, not the theme), `shortcuts` (object: IPC method → combo,
 recorded in the settings window's *Atajos* and bound at runtime with
@@ -101,14 +100,19 @@ Lua dispatch). A `Hyprland.dispatch` fired in the first seconds after a shell
 restart can be lost, so test dispatches through IPC, not a startup timer.
 `saveSetting` copies the whole config, so any new key survives
 saves from the settings window. `shortcuts` are bound at runtime through
-`hyprctl eval` (`hl.bind` + `hl.dsp.exec_cmd("omarchy-shell coverchy <method>")`,
-description `Coverchy: <action>`, argument array, no shell). The combo goes
-into Lua code, so `sanitizeKeyCombo` is the trust boundary. Each sync reads
-`hyprctl binds -j` and applies `planShortcutBinds` (only what differs), on
-config load and change and on Hyprland's `configreloaded` (which drops
-runtime binds; a shell restart does not). `hl.unbind("<combo>")` removes
-*every* bind of that combo, whoever made it. Hyprland 0.57.2 tells `m` from
-`M` apart and cannot bind `[` / `]` by name.
+`hyprctl eval` with the Lua from `shortcutSyncScript`: `hl.bind` +
+`hl.dsp.exec_cmd("omarchy-shell coverchy <method>")`, description
+`Coverchy: <action>`, the handles kept in Hyprland's Lua state
+(`coverchy_binds`) and removed with `handle:remove()`. Never `hl.unbind`: it
+removes *every* bind of the combo. Hyprland's Lua state and its binds outlive
+a shell restart and are both dropped by `hyprctl reload`, so each sync (config
+load and change, `configreloaded`) is idempotent. `hyprctl eval` prints only
+`ok` for a `return`; report failures with `error()`. The combo goes into Lua
+code, so `sanitizeKeyCombo` is the trust boundary. Recording puts Hyprland in
+the empty submap `coverchy-record` (only Escape: reset + `cancelRecording`),
+so taken combos reach the window and `shortcutProblem` refuses them; Coverchy
+leaves it on save, cancel, close, lock and after 15 s. Hyprland 0.57.2 tells
+`m` from `M` apart and cannot bind `[` / `]` by name.
 
 ## Gotchas (learned the hard way)
 
