@@ -64,28 +64,29 @@ Item {
     anchors.rightMargin: 4
     height: parent.height
 
+    // The shell's PanelSlider look: a 4 px track and a round knob.
     Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       width: parent.width
-      height: 3
-      radius: 1.5
-      color: Qt.alpha(root.ink, 0.28)
+      height: 4
+      radius: 2
+      color: Qt.alpha(root.ink, 0.25)
     }
 
     Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       width: parent.width * root.level
-      height: 3
-      radius: 1.5
+      height: 4
+      radius: 2
       color: root.ink
     }
 
     Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       x: parent.width * root.level - width / 2
-      width: 9
-      height: 9
-      radius: 4.5
+      width: 12
+      height: 12
+      radius: 6
       color: root.ink
     }
 

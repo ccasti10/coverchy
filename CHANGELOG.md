@@ -36,6 +36,12 @@
   combination alone.
 - Saving from the settings window keeps keys it does not show (such as
   `avoidBar` and `hideInFullscreen`) instead of resetting them.
+- New look. In the widget, play / pause is a round button filled with the
+  theme's accent, previous and next get a ringed circle on hover, and on the
+  square covers the controls sit at the bottom over a gradient, with the
+  volume under them. The settings window has flat sections with small caps
+  titles, segmented pickers with the choice in the accent, and switches on
+  the right.
 - `tools/diagnose.sh` (and *Informar issue*) also reports your Hyprland layer
   rules, Coverchy's shortcuts and the current submap. The README has a
   *Troubleshooting* section (transparent record, shortcuts stuck in recording).

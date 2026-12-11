@@ -1,8 +1,18 @@
 # Controls redesign: native Omarchy (direction A)
 
-Status: approved (2026-12-11). Mockups compared: A native Omarchy, B Sleeve
+Status: implemented (2026-12-11). Mockups compared: A native Omarchy, B Sleeve
 glass, C refined minimal; the user picked A for both the widget and the
 settings window.
+
+**Revision after the first build:** built from the shell kit, the window took
+the theme's monospace font, bordered chips and square corners and no longer
+looked like mockup A; the user rejected it. The final build draws mockup A
+with Coverchy's own components (system sans font, `Segmented` pickers with an
+accent-filled choice, right-aligned switches, small caps section titles and
+separators). The "Settings window" section below describes the rejected
+first build; the widget section stands, plus: on the square-cover themes
+(vinyl, vinyl-up, cover) the controls sit at the bottom of the cover over a
+gradient, previous / next show their circle and accent ring only on hover.
 
 ## Intent
 

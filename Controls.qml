@@ -4,6 +4,9 @@ import qs.Commons
 // Hover-revealed prev / play-pause / next row. Loaded by a theme with
 // setSource(url, { theme: root, hover: <its HoverHandler> }); reads the
 // theme's playing/canNext/canPrev and calls its Requested() signals.
+// Round buttons as in mockup A: previous / next are bare glyphs that get a
+// translucent circle ringed in the accent on hover; play / pause is a larger
+// circle filled with the theme's accent.
 Item {
   id: root
   property Item theme: null
@@ -16,13 +19,14 @@ Item {
   function nextRequested() { root.theme.nextRequested() }
   function previousRequested() { root.theme.previousRequested() }
 
+  // Light glyphs on the theme's dark hover scrim, whatever the palette.
   readonly property color ink: "#f5ead6"
 
   implicitWidth: row.implicitWidth
-  implicitHeight: 44
+  implicitHeight: 56
   opacity: shown ? 1 : 0
   // Shrink the row on small artwork (64 px minimum) so it stays inside it.
-  scale: (shown ? 1 : 0.97) * Math.min(1, root.theme.discSize / 150)
+  scale: (shown ? 1 : 0.97) * Math.min(1, root.theme.discSize / (row.implicitWidth + 24))
   visible: opacity > 0.01
 
   Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
@@ -33,67 +37,77 @@ Item {
   Row {
     id: row
     anchors.centerIn: parent
-    spacing: 8
+    spacing: 12
 
-    Item {
-      width: 36
-      height: 44
-      opacity: root.canPrev ? 1 : 0.35
-
-      Text {
-        textFormat: Text.PlainText
-        anchors.centerIn: parent
-        text: "󰒮"
-        font.pixelSize: 22
-        color: root.ink
-      }
-
-      MouseArea {
-        anchors.fill: parent
-        enabled: root.canPrev
-        cursorShape: root.canPrev ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.previousRequested()
-      }
+    RoundButton {
+      anchors.verticalCenter: parent.verticalCenter
+      size: 40
+      glyph: "󰒮"
+      glyphSize: 20
+      enabled: root.canPrev
+      onClicked: root.previousRequested()
     }
 
-    Item {
-      width: 40
-      height: 44
-
-      Text {
-        textFormat: Text.PlainText
-        anchors.centerIn: parent
-        text: root.playing ? "󰏤" : "󰐊"
-        font.pixelSize: 26
-        color: root.ink
-      }
-
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: root.playPauseRequested()
-      }
+    RoundButton {
+      anchors.verticalCenter: parent.verticalCenter
+      size: 52
+      glyph: root.playing ? "󰏤" : "󰐊"
+      glyphSize: 26
+      filled: true
+      onClicked: root.playPauseRequested()
     }
 
-    Item {
-      width: 36
-      height: 44
-      opacity: root.canNext ? 1 : 0.35
+    RoundButton {
+      anchors.verticalCenter: parent.verticalCenter
+      size: 40
+      glyph: "󰒭"
+      glyphSize: 20
+      enabled: root.canNext
+      onClicked: root.nextRequested()
+    }
+  }
 
-      Text {
-        textFormat: Text.PlainText
-        anchors.centerIn: parent
-        text: "󰒭"
-        font.pixelSize: 22
-        color: root.ink
-      }
+  // A round button: on hover a translucent light circle ringed in the
+  // accent, or (filled) the accent circle with the glyph in the theme
+  // background, a little larger on hover. Disabled buttons fade and take no
+  // clicks.
+  component RoundButton: Item {
+    id: button
+    property int size: 36
+    property string glyph: ""
+    property int glyphSize: 18
+    property bool filled: false
+    signal clicked()
+    width: size
+    height: size
+    opacity: enabled ? 1 : 0.35
 
-      MouseArea {
-        anchors.fill: parent
-        enabled: root.canNext
-        cursorShape: root.canNext ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.nextRequested()
-      }
+    Rectangle {
+      anchors.fill: parent
+      radius: width / 2
+      color: button.filled ? Color.accent : Qt.alpha(root.ink, area.containsMouse ? 0.16 : 0)
+      border.width: !button.filled && area.containsMouse ? 2 : 0
+      border.color: Color.accent
+      scale: area.containsMouse ? 1.06 : 1
+      Behavior on color { ColorAnimation { duration: Style.duration(120) } }
+      Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+    }
+
+    Text {
+      anchors.centerIn: parent
+      textFormat: Text.PlainText
+      text: button.glyph
+      font.pixelSize: button.glyphSize
+      color: button.filled ? Color.background : root.ink
+    }
+
+    MouseArea {
+      id: area
+      anchors.fill: parent
+      hoverEnabled: true
+      enabled: button.enabled
+      cursorShape: Qt.PointingHandCursor
+      onClicked: button.clicked()
     }
   }
 }

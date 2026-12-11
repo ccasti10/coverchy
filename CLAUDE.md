@@ -31,9 +31,9 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `CdTheme.qml` | Theme `cd`: compact disc printed with the art (static) |
 | `CassetteTheme.qml` | Theme `cassette`: classic cassette, art on the paper label, reels spin |
 | `TrackInfo.qml` | Title, artist and seekable progress bar under the art, shared by all themes |
-| `Controls.qml` | Prev / play-pause / next row, shared by all themes |
+| `Controls.qml` | Prev / play-pause / next row of round buttons (play filled with `Color.accent`), shared by all themes; the square-cover themes place it at the bottom of the cover over a gradient, the others centered |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
-| `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` / `Tile` / `SliderRow` / `SwitchRow` components (pure view; emits `changed(key, value)`) |
+| `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` (flat section) / `Segmented` / `Tile` / `SliderRow` / `SwitchRow` / `Chip` components drawn like mockup A (`docs/superpowers/specs/2026-12-11-controls-redesign-design.md`); not the shell kit, whose monospace theme font and bordered chips the user rejected (pure view; emits `changed(key, value)`) |
 | `~/.config/omarchy/coverchy.json` | User config (outside the repo and the plugin folder), watched live and rewritten by the settings window. Older `settings.json` in the plugin folder is migrated once |
 | `tools/diagnose.sh` | Prints the Markdown diagnostics report for issues |
 | `test/mpris-player-model.test.js` | Node tests for `MprisPlayerModel.js` |

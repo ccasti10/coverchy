@@ -283,15 +283,22 @@ Item {
       // MouseArea) so hovering stays true while the pointer is over the buttons.
       HoverHandler { id: sleeveHover }
 
+      // Dark toward the bottom, where the controls sit, so the art stays
+      // visible above them.
       Rectangle {
         anchors.fill: parent
-        color: "#000000"
-        opacity: sleeveHover.hovered ? 0.45 : 0
+        opacity: sleeveHover.hovered ? 1 : 0
+        gradient: Gradient {
+          GradientStop { position: 0.35; color: "#00000000" }
+          GradientStop { position: 1.0; color: "#b3000000" }
+        }
         Behavior on opacity { NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic } }
       }
 
       Loader {
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 34
         Component.onCompleted: setSource(Qt.resolvedUrl("Controls.qml"), { theme: root, hover: sleeveHover })
       }
 

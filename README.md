@@ -28,7 +28,7 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   icon and slider for the player's own volume.
 - **Progress bar** with elapsed/total time and click-to-seek (can be hidden).
 - **Left-click the title** to bring the player's window forward.
-- **Right-click settings window**, in the style of Sleeve's preferences: a
+- **Right-click settings window**: a
   sidebar with *Tema* (theme), *Carátula* (size S/M/L/XL or 64-320 px, shadow
   level, dim while paused), *Texto* (alignment, font, font size, progress bar
   on/off), *Posición* (screen corner, above windows or as wallpaper, margin),

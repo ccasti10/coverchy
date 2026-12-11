@@ -106,28 +106,30 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       height: 14
 
+      // 4 px track, filled with the Omarchy accent; the knob shows on hover
+      // or while dragging.
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 3
-        radius: 1.5
+        height: 4
+        radius: 2
         color: Qt.alpha(root.theme.inkColor, 0.22)
       }
 
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width * progress.shown
-        height: 3
-        radius: 1.5
-        color: root.theme.inkColor
+        height: 4
+        radius: 2
+        color: Color.accent
       }
 
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         x: parent.width * progress.shown - width / 2
-        width: 8
-        height: 8
-        radius: 4
+        width: 12
+        height: 12
+        radius: 6
         color: root.theme.inkColor
         visible: root.theme.canSeek && (barArea.containsMouse || progress.dragging)
       }

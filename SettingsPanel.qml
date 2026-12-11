@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import qs.Commons
 import "MprisPlayerModel.js" as Model
 
@@ -140,7 +139,7 @@ Item {
         text: "Coverchy"
         color: root.ink
         font.bold: true
-        font.pixelSize: Style.font.body + 2
+        font.pixelSize: 16
       }
 
       Repeater {
@@ -191,7 +190,7 @@ Item {
           text: root.sectionLabel(root.section)
           color: root.ink
           font.bold: true
-          font.pixelSize: Style.font.body + 6
+          font.pixelSize: 22
         }
 
         // ── Tema ──────────────────────────────────────────────
@@ -228,30 +227,16 @@ Item {
           id: sizeCard
           title: "Tamaño"
           visible: root.section === "artwork"
-          Row {
-            spacing: root.gap
-            Repeater {
-              model: [
-                { value: "s", label: "S", px: 15 },
-                { value: "m", label: "M", px: 20 },
-                { value: "l", label: "L", px: 26 },
-                { value: "xl", label: "XL", px: 32 }
-              ]
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(sizeCard.innerWidth, 4)
-                selected: root.sizeName === modelData.value
-                onClicked: root.changed("size", modelData.value)
-                Text {
-                  textFormat: Text.PlainText
-                  anchors.centerIn: parent
-                  text: modelData.label
-                  color: root.ink
-                  font.bold: true
-                  font.pixelSize: modelData.px
-                }
-              }
-            }
+          Segmented {
+            width: sizeCard.innerWidth
+            value: root.sizeName
+            options: [
+              { value: "s", label: "S" },
+              { value: "m", label: "M" },
+              { value: "l", label: "L" },
+              { value: "xl", label: "XL" }
+            ]
+            onPicked: (v) => root.changed("size", v)
           }
 
           SliderRow {
@@ -268,39 +253,16 @@ Item {
           id: shadowCard
           title: "Sombra"
           visible: root.section === "artwork"
-          Row {
-            spacing: root.gap
-            Repeater {
-              model: [
-                { value: "none", label: "Ninguna", strength: 0 },
-                { value: "subtle", label: "Sutil", strength: 0.5 },
-                { value: "regular", label: "Normal", strength: 1 },
-                { value: "deep", label: "Profunda", strength: 1.6 }
-              ]
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(shadowCard.innerWidth, 4)
-                label: modelData.label
-                selected: root.shadow === modelData.value
-                onClicked: root.changed("shadow", modelData.value)
-                // A small square drawn with the shadow this level gives.
-                Rectangle {
-                  anchors.centerIn: parent
-                  width: 24
-                  height: 24
-                  radius: 3
-                  color: root.ink
-                  layer.enabled: true
-                  layer.effect: MultiEffect {
-                    shadowEnabled: modelData.strength > 0
-                    shadowColor: "#000000"
-                    shadowOpacity: Math.min(1, 0.5 * modelData.strength)
-                    shadowBlur: modelData.strength > 1 ? 1 : 0.8
-                    shadowVerticalOffset: 3
-                  }
-                }
-              }
-            }
+          Segmented {
+            width: shadowCard.innerWidth
+            value: root.shadow
+            options: [
+              { value: "none", label: "Ninguna" },
+              { value: "subtle", label: "Sutil" },
+              { value: "regular", label: "Normal" },
+              { value: "deep", label: "Profunda" }
+            ]
+            onPicked: (v) => root.changed("shadow", v)
           }
         }
 
@@ -321,23 +283,15 @@ Item {
           id: alignCard
           title: "Alineación"
           visible: root.section === "text"
-          Row {
-            spacing: root.gap
-            Repeater {
-              model: [
-                { value: "left", label: "Izquierda", icon: 0xF0262 },
-                { value: "center", label: "Centro", icon: 0xF0260 },
-                { value: "right", label: "Derecha", icon: 0xF0263 }
-              ]
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(alignCard.innerWidth, 3)
-                label: modelData.label
-                icon: root.glyph(modelData.icon)
-                selected: root.textAlign === modelData.value
-                onClicked: root.changed("textAlign", modelData.value)
-              }
-            }
+          Segmented {
+            width: alignCard.innerWidth
+            value: root.textAlign
+            options: [
+              { value: "left", label: "Izquierda" },
+              { value: "center", label: "Centro" },
+              { value: "right", label: "Derecha" }
+            ]
+            onPicked: (v) => root.changed("textAlign", v)
           }
         }
 
@@ -432,25 +386,16 @@ Item {
           id: cornerCard
           title: "Esquina"
           visible: root.section === "position"
-          Grid {
-            columns: 4
-            spacing: root.gap
-            Repeater {
-              model: [
-                { value: "top-left", label: "Arriba izq.", icon: 0xF005B },
-                { value: "top-right", label: "Arriba der.", icon: 0xF005C },
-                { value: "bottom-left", label: "Abajo izq.", icon: 0xF0042 },
-                { value: "bottom-right", label: "Abajo der.", icon: 0xF0043 }
-              ]
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(cornerCard.innerWidth, 4)
-                label: modelData.label
-                icon: root.glyph(modelData.icon)
-                selected: root.corner === modelData.value
-                onClicked: root.changed("corner", modelData.value)
-              }
-            }
+          Segmented {
+            width: cornerCard.innerWidth
+            value: root.corner
+            options: [
+              { value: "top-left", label: "↖ Arriba izq." },
+              { value: "top-right", label: "↗ Arriba der." },
+              { value: "bottom-left", label: "↙ Abajo izq." },
+              { value: "bottom-right", label: "↘ Abajo der." }
+            ]
+            onPicked: (v) => root.changed("corner", v)
           }
         }
 
@@ -458,22 +403,14 @@ Item {
           id: layerCard
           title: "Capa"
           visible: root.section === "position"
-          Row {
-            spacing: root.gap
-            Repeater {
-              model: [
-                { value: "overlay", label: "Sobre ventanas", icon: 0xF0328 },
-                { value: "background", label: "Como fondo", icon: 0xF0379 }
-              ]
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(layerCard.innerWidth, 2)
-                label: modelData.label
-                icon: root.glyph(modelData.icon)
-                selected: root.layerMode === modelData.value
-                onClicked: root.changed("layer", modelData.value)
-              }
-            }
+          Segmented {
+            width: layerCard.innerWidth
+            value: root.layerMode
+            options: [
+              { value: "overlay", label: "Sobre ventanas" },
+              { value: "background", label: "Como fondo" }
+            ]
+            onPicked: (v) => root.changed("layer", v)
           }
         }
 
@@ -483,7 +420,8 @@ Item {
           visible: root.section === "position"
           SliderRow {
             width: marginCard.innerWidth
-            label: "Píxeles"
+            label: ""
+            suffix: " px"
             minimum: 0
             maximum: 200
             value: root.marginPx
@@ -501,20 +439,12 @@ Item {
           id: monitorCard
           title: "Monitor"
           visible: root.section === "display"
-          Grid {
-            columns: 3
-            spacing: root.gap
-            Repeater {
-              model: [{ value: "", label: "Primero" }, { value: "focused", label: "Monitor activo" }].concat(root.screens.map(function (name) { return { value: name, label: name } }))
-              delegate: Tile {
-                required property var modelData
-                width: root.tileWidth(monitorCard.innerWidth, 3)
-                label: modelData.label
-                icon: root.glyph(0xF0379)
-                selected: root.monitor === modelData.value
-                onClicked: root.changed("monitor", modelData.value)
-              }
-            }
+          Segmented {
+            width: monitorCard.innerWidth
+            value: root.monitor
+            options: [{ value: "", label: "Primero" }, { value: "focused", label: "Monitor activo" }]
+              .concat(root.screens.map(function (name) { return { value: name, label: name } }))
+            onPicked: (v) => root.changed("monitor", v)
           }
         }
 
@@ -645,37 +575,39 @@ Item {
     }
   }
 
-  // Titled group box. Children go into its column.
-  component Card: Rectangle {
+  // A flat section (mockup A): a small caps title, its controls, and a thin
+  // line under it. Children go into its column.
+  component Card: Item {
     id: card
     property string title: ""
-    readonly property real innerWidth: width - 28
+    readonly property real innerWidth: width
     default property alias content: body.data
     width: parent ? parent.width : 0
-    height: body.implicitHeight + (title !== "" ? 50 : 28)
-    radius: 12
-    color: Qt.alpha(root.ink, 0.04)
-    border.width: 1
-    border.color: Qt.alpha(root.ink, 0.10)
+    height: visible ? body.y + body.implicitHeight + 22 : 0
 
     Text {
       textFormat: Text.PlainText
-      x: 14
-      y: 12
       visible: card.title !== ""
-      text: card.title
+      text: card.title.toUpperCase()
       color: root.ink
-      opacity: 0.7
+      opacity: 0.55
       font.bold: true
-      font.pixelSize: Style.font.caption + 1
+      font.letterSpacing: 1.4
+      font.pixelSize: 11
     }
 
     Column {
       id: body
-      x: 14
-      y: card.title !== "" ? 38 : 14
-      width: card.innerWidth
+      y: card.title !== "" ? 22 : 0
+      width: card.width
       spacing: 10
+    }
+
+    Rectangle {
+      anchors.bottom: parent.bottom
+      width: parent.width
+      height: 1
+      color: Qt.alpha(root.ink, 0.08)
     }
   }
 
@@ -800,11 +732,13 @@ Item {
     }
   }
 
-  // Label, draggable track and a box with the value. Emits moved() once, on
-  // release, so settings.json is written once per drag.
+  // Label, a slider (accent-tinted track, light fill and knob) and the value
+  // in an outlined box. Emits moved() once, on release, so coverchy.json is
+  // written once per drag.
   component SliderRow: Item {
     id: slider
     property string label: ""
+    property string suffix: ""
     property real value: 0
     property real minimum: 0
     property real maximum: 1
@@ -814,48 +748,50 @@ Item {
     readonly property real shown: dragging ? dragValue : value
     readonly property real fraction: Math.max(0, Math.min(1, (shown - minimum) / Math.max(0.0001, maximum - minimum)))
     signal moved(real value)
-    height: 30
+    height: 32
 
     Text {
       id: sliderLabel
       textFormat: Text.PlainText
       anchors.verticalCenter: parent.verticalCenter
+      visible: slider.label !== ""
+      width: visible ? implicitWidth : 0
       text: slider.label
       color: root.ink
-      font.pixelSize: Style.font.caption + 1
+      font.pixelSize: 14
     }
 
     Item {
       id: track
       anchors.left: sliderLabel.right
-      anchors.leftMargin: 14
+      anchors.leftMargin: slider.label !== "" ? 14 : 0
       anchors.right: valueBox.left
-      anchors.rightMargin: 14
+      anchors.rightMargin: 18
       anchors.verticalCenter: parent.verticalCenter
       height: 22
 
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 4
-        radius: 2
-        color: Qt.alpha(root.ink, 0.18)
+        height: 5
+        radius: 2.5
+        color: Qt.alpha(root.accent, 0.3)
       }
 
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width * slider.fraction
-        height: 4
-        radius: 2
-        color: root.accent
+        height: 5
+        radius: 2.5
+        color: root.ink
       }
 
       Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         x: parent.width * slider.fraction - width / 2
-        width: 18
-        height: 18
-        radius: 9
+        width: 16
+        height: 16
+        radius: 8
         color: root.ink
       }
 
@@ -882,38 +818,55 @@ Item {
       id: valueBox
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      width: 52
-      height: 26
-      radius: 8
-      color: Qt.alpha(root.ink, 0.08)
+      width: 72
+      height: 30
+      radius: 7
+      color: "transparent"
+      border.width: 1
+      border.color: Qt.alpha(root.ink, 0.2)
       Text {
         textFormat: Text.PlainText
         anchors.centerIn: parent
-        text: String(Math.round(slider.shown))
+        text: String(Math.round(slider.shown)) + slider.suffix
         color: root.ink
-        font.pixelSize: Style.font.caption + 1
+        font.pixelSize: 13
       }
     }
   }
 
-  // Switch with its label to the right. Emits toggled(newValue).
+  // Label on the left, switch on the right (accent when on). Emits
+  // toggled(newValue).
   component SwitchRow: Item {
     id: toggle
     property string label: ""
     property bool checked: false
     signal toggled(bool checked)
-    height: 30
+    height: 34
+
+    Text {
+      textFormat: Text.PlainText
+      anchors.left: parent.left
+      anchors.right: switchTrack.left
+      anchors.rightMargin: 12
+      anchors.verticalCenter: parent.verticalCenter
+      elide: Text.ElideRight
+      text: toggle.label
+      color: root.ink
+      font.pixelSize: 14
+    }
 
     Rectangle {
       id: switchTrack
+      anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      width: 42
+      width: 46
       height: 24
       radius: 12
-      color: toggle.checked ? root.accent : Qt.alpha(root.ink, 0.18)
+      color: toggle.checked ? root.accent : Qt.alpha(root.ink, 0.2)
+      Behavior on color { ColorAnimation { duration: Style.duration(120) } }
 
       Rectangle {
-        y: 3
+        anchors.verticalCenter: parent.verticalCenter
         x: toggle.checked ? parent.width - width - 3 : 3
         width: 18
         height: 18
@@ -923,20 +876,57 @@ Item {
       }
     }
 
-    Text {
-      textFormat: Text.PlainText
-      anchors.left: switchTrack.right
-      anchors.leftMargin: 12
-      anchors.verticalCenter: parent.verticalCenter
-      text: toggle.label
-      color: root.ink
-      font.pixelSize: Style.font.caption + 1
-    }
-
     MouseArea {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
       onClicked: toggle.toggled(!toggle.checked)
+    }
+  }
+
+  // Pick one of a few options (mockup A): a tinted rounded bar split in equal
+  // parts, the chosen one filled with the accent. options: [{ value, label }].
+  component Segmented: Rectangle {
+    id: seg
+    property var options: []
+    property string value: ""
+    signal picked(string value)
+    height: 36
+    radius: 9
+    color: Qt.alpha(root.ink, 0.06)
+
+    Row {
+      anchors.fill: parent
+      anchors.margins: 3
+      Repeater {
+        model: seg.options
+        delegate: Rectangle {
+          required property var modelData
+          readonly property bool chosen: seg.value === modelData.value
+          width: (seg.width - 6) / Math.max(1, seg.options.length)
+          height: parent.height
+          radius: 7
+          color: chosen ? root.accent : Qt.alpha(root.ink, segArea.containsMouse ? 0.08 : 0)
+          Behavior on color { ColorAnimation { duration: Style.duration(120) } }
+
+          Text {
+            textFormat: Text.PlainText
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, parent.width - 8)
+            elide: Text.ElideRight
+            text: modelData.label
+            color: parent.chosen ? root.accentInk : root.ink
+            font.pixelSize: 13
+          }
+
+          MouseArea {
+            id: segArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: seg.picked(modelData.value)
+          }
+        }
+      }
     }
   }
 
@@ -1017,7 +1007,7 @@ Item {
     }
   }
 
-  // Sidebar entry: icon and label, highlighted when selected.
+  // Sidebar entry (mockup A): plain text, a soft fill and bold when selected.
   component SideItem: Rectangle {
     id: side
     property string icon: ""
@@ -1025,27 +1015,17 @@ Item {
     property bool selected: false
     signal clicked()
     width: parent ? parent.width : 0
-    height: 36
-    radius: 8
+    height: 30
+    radius: 7
     color: selected ? Qt.alpha(root.ink, 0.12) : Qt.alpha(root.ink, sideArea.containsMouse ? 0.06 : 0)
 
     Text {
       textFormat: Text.PlainText
-      x: 10
-      anchors.verticalCenter: parent.verticalCenter
-      text: side.icon
-      color: root.ink
-      font.pixelSize: 18
-    }
-
-    Text {
-      textFormat: Text.PlainText
-      x: 38
+      x: 14
       anchors.verticalCenter: parent.verticalCenter
       text: side.label
       color: root.ink
-      font.bold: side.selected
-      font.pixelSize: Style.font.body
+      font.pixelSize: 14
     }
 
     MouseArea {
@@ -1057,21 +1037,21 @@ Item {
     }
   }
 
-  // Plain text button (font list toggle, reset, report).
+  // Plain text button (mockup A): a soft filled rounded rectangle.
   component Chip: Rectangle {
     id: chip
     property string label: ""
     property bool selected: false
     signal clicked()
-    height: 32
-    radius: 8
-    color: selected ? root.accent : Qt.alpha(root.ink, chipArea.containsMouse ? 0.14 : 0.07)
+    height: 30
+    radius: 7
+    color: selected ? root.accent : Qt.alpha(root.ink, chipArea.containsMouse ? 0.14 : 0.08)
     Text {
       textFormat: Text.PlainText
       anchors.centerIn: parent
       text: chip.label
       color: chip.selected ? root.accentInk : root.ink
-      font.pixelSize: Style.font.caption
+      font.pixelSize: 12
     }
     MouseArea {
       id: chipArea
