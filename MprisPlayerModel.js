@@ -2,12 +2,13 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, shortcuts: {} }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 143, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, shadow: "regular", dimWhenPaused: false, avoidBar: true, hideInFullscreen: true, shortcuts: {} }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
 // of it scales along). A plain number of pixels is clamped to 64-320.
-const SIZE_PRESETS = { s: 140, m: 200, l: 280, xl: 320 }
+// S is 100 px; M, L and XL keep the 140/200/280/320 proportions of 1.x.
+const SIZE_PRESETS = { s: 100, m: 143, l: 200, xl: 229 }
 const MIN_SIZE = 64
 const MAX_SIZE = 320
 

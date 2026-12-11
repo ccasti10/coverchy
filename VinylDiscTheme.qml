@@ -43,7 +43,6 @@ Item {
   property color inkColor: "#f5ead6"
   readonly property color labelColor: "#ece4d3"
   readonly property color labelInkColor: "#3a322b"
-  readonly property color ringColor: "#3ee0a0"
 
   // Dense, tightly-spaced groove rings (real vinyl has dozens, not a handful) —
   // generated instead of listed so the spacing stays even if discSize changes.

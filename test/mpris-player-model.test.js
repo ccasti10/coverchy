@@ -14,7 +14,7 @@ run("defaultConfig returns the expected shape", () => {
     corner: "bottom-right",
     margin: 24,
     monitor: "",
-    size: 200,
+    size: 143,
     theme: "vinyl",
     textAlign: "center",
     fontFamily: "",
@@ -67,7 +67,7 @@ run("parseConfig clamps a numeric size to 64-320 and rounds it", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 50 })).size, 64)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 400 })).size, 320)
   assert.strictEqual(Model.parseConfig(JSON.stringify({ size: 300.4 })).size, 300)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: NaN })).size, 200)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: NaN })).size, 143)
 })
 
 run("hasMetadata is true only when title or artist is present", () => {
@@ -218,14 +218,15 @@ run("list inputs accept array-likes (QML sequence wrappers are not real Arrays)"
 console.log("All MprisPlayerModel tests passed")
 
 run("parseConfig maps named sizes s/m/l/xl (case-insensitive) to pixels", () => {
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "s" })).size, 140)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "M" })).size, 200)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "l" })).size, 280)
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: " XL " })).size, 320)
+  // S is 100 px; M, L and XL keep the old 140/200/280/320 proportions.
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "s" })).size, 100)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "M" })).size, 143)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "l" })).size, 200)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: " XL " })).size, 229)
 })
 
 run("parseConfig ignores an unknown named size", () => {
-  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "huge" })).size, 200)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ size: "huge" })).size, 143)
 })
 
 run("parseConfig accepts a known theme and rejects an unknown one", () => {

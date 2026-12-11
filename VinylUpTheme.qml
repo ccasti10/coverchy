@@ -44,7 +44,6 @@ Item {
   property color inkColor: "#f5ead6"
   readonly property color labelColor: "#ece4d3"
   readonly property color labelInkColor: "#3a322b"
-  readonly property color ringColor: "#3ee0a0"
 
   // Dense, tightly-spaced groove rings (real vinyl has dozens, not a handful) —
   // generated instead of listed so the spacing stays even if discSize changes.
@@ -210,31 +209,15 @@ Item {
           }
         }
 
-        // Slight darkening so the ring and spindle read on any artwork.
-        Rectangle {
-          anchors.fill: parent
-          radius: width / 2
-          color: "#000000"
-          opacity: 0.25
-        }
-
-        // Accent ring + spindle, like the reference.
+        // Just the spindle, so the whole art shows on the label.
         Rectangle {
           anchors.centerIn: parent
-          width: label.width * 0.5
+          width: Math.max(4, label.width * 0.07)
           height: width
           radius: width / 2
-          color: "#101010"
-          border.width: Math.max(2, label.width * 0.03)
-          border.color: root.ringColor
-        }
-
-        Rectangle {
-          anchors.centerIn: parent
-          width: label.width * 0.09
-          height: width
-          radius: width / 2
-          color: root.ringColor
+          color: "#f5ead6"
+          border.width: 1
+          border.color: Qt.rgba(0, 0, 0, 0.35)
         }
       }
     }

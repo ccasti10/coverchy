@@ -93,7 +93,7 @@ Item {
 
   readonly property string sizeName: {
     var s = root.config.size
-    return s === 140 ? "s" : s === 200 ? "m" : s === 280 ? "l" : s === 320 ? "xl" : ""
+    return s === 100 ? "s" : s === 143 ? "m" : s === 200 ? "l" : s === 229 ? "xl" : ""
   }
 
   function saveSetting(key, value) {

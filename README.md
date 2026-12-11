@@ -98,7 +98,7 @@ over automatically the first time.
 | Key | Values | Default |
 |---|---|---|
 | `theme` | `"vinyl"`, `"vinyl-up"`, `"vinyl-disc"`, `"cover"`, `"cd"`, `"cassette"`, `"turntable"`, `"polaroid"`, `"glass"` | `"vinyl"` |
-| `size` | `"s"` (140 px), `"m"` (200), `"l"` (280), `"xl"` (320) or a number 64-320: side of the cover | `"m"` |
+| `size` | `"s"` (100 px), `"m"` (143), `"l"` (200), `"xl"` (229) or a number 64-320: side of the cover | `"m"` |
 | `textAlign` | `"left"`, `"center"`, `"right"` | `"center"` |
 | `fontFamily` | an installed font family, `""` = the system font | `""` |
 | `fontSize` | title size in px (8-32), `0` = shell default; artist and time scale with it | `0` |

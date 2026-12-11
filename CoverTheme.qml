@@ -43,7 +43,6 @@ Item {
   property color inkColor: "#f5ead6"
   readonly property color labelColor: "#ece4d3"
   readonly property color labelInkColor: "#3a322b"
-  readonly property color ringColor: "#3ee0a0"
 
   // The visible content (cover + text). Coverchy.qml uses it
   // as the window's input mask, so the transparent padding around it is

@@ -25,7 +25,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `Coverchy.qml` | The service. MPRIS player selection, config load/save, the three windows (widget, settings window, click-outside catcher) |
 | `MprisPlayerModel.js` | Pure logic (no Quickshell types): `defaultConfig`, `parseConfig`, player selection, art URL sanitizing, screen picking, fullscreen check, player window lookup, shortcut validation (`sanitizeKeyCombo`, `shortcutProblem`) and the Hyprland sync script (`shortcutSyncScript`). Tested with Node |
 | `VinylTheme.qml` | Theme `vinyl`: sleeve + record peeking out of its right side |
-| `VinylUpTheme.qml` | Theme `vinyl-up`: record rising out of the sleeve's top, art as label, accent ring |
+| `VinylUpTheme.qml` | Theme `vinyl-up`: record rising out of the sleeve's top, art as label with a plain spindle (the green ring was removed in 2.0) |
 | `VinylDiscTheme.qml` | Theme `vinyl-disc`: record only |
 | `CoverTheme.qml` | Theme `cover`: cover art only |
 | `CdTheme.qml` | Theme `cd`: compact disc printed with the art (static) |
@@ -71,7 +71,7 @@ Loader { Component.onCompleted: setSource(Qt.resolvedUrl("Controls.qml"), { them
 is set before the loaded file's bindings first run.
 
 `discSize` is the side of the square cover (or the record's diameter for
-`vinyl-disc`). `size` in settings is `s|m|l|xl` = 140/200/280/320 px or 64-320.
+`vinyl-disc`). `size` in settings is `s|m|l|xl` = 100/143/200/229 px (2.0; 1.x had 140/200/280/320) or 64-320.
 
 To add a theme: copy the closest existing theme file, add its id to
 `VALID_THEMES` in `MprisPlayerModel.js`, to `themeFile` in `Coverchy.qml`, to

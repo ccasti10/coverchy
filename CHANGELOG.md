@@ -12,6 +12,11 @@ next save).
   tilted instant photo, title and artist written in its margin, a new track
   develops from grey to color) and *Cristal* (`glass`: a horizontal card on the
   blurred cover, with the controls always shown).
+- Sizes start smaller: *S* is 100 px and *M*, *L*, *XL* keep the old
+  proportions (143, 200 and 229 px; they were 140/200/280/320). The default is
+  still *M*. A size saved as a number of pixels is unchanged.
+- *Vinilo arriba* no longer draws a green ring on the record's label: the
+  whole cover shows, with a small light spindle.
 - New screenshots and preview.
 - The widget no longer sits under Omarchy's bar: it stays clear of any panel
   that reserves screen space (`avoidBar`, on by default; `false` restores the
