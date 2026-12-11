@@ -208,7 +208,10 @@ Item {
                 { value: "vinyl-disc", label: "Disco" },
                 { value: "cover", label: "Carátula" },
                 { value: "cd", label: "CD" },
-                { value: "cassette", label: "Casete" }
+                { value: "cassette", label: "Casete" },
+                { value: "turntable", label: "Tocadiscos" },
+                { value: "polaroid", label: "Polaroid" },
+                { value: "glass", label: "Cristal" }
               ]
               delegate: Tile {
                 required property var modelData
@@ -729,6 +732,111 @@ Item {
       text: root.glyph(0xF09D4)
       color: root.ink
       font.pixelSize: 34
+    }
+
+    // Tocadiscos: the plinth, the record on the left, the arm on the right.
+    Item {
+      anchors.fill: parent
+      visible: icon.kind === "turntable"
+
+      Rectangle {
+        anchors.centerIn: parent
+        width: 42
+        height: 34
+        radius: 4
+        color: "transparent"
+        border.width: 2
+        border.color: root.ink
+      }
+
+      Rectangle {
+        x: 6
+        y: 6
+        width: 24
+        height: 24
+        radius: 12
+        color: "transparent"
+        border.width: 2
+        border.color: root.ink
+
+        Rectangle {
+          anchors.centerIn: parent
+          width: 6
+          height: 6
+          radius: 3
+          color: root.ink
+        }
+      }
+
+      Rectangle {
+        x: 35
+        y: 6
+        width: 2
+        height: 20
+        rotation: 20
+        transformOrigin: Item.Top
+        color: root.ink
+      }
+    }
+
+    // Polaroid: a tilted frame with a wide bottom margin.
+    Rectangle {
+      anchors.centerIn: parent
+      visible: icon.kind === "polaroid"
+      width: 28
+      height: 34
+      radius: 2
+      rotation: -6
+      color: root.ink
+
+      Rectangle {
+        x: 3
+        y: 3
+        width: 22
+        height: 20
+        color: root.bg
+      }
+    }
+
+    // Cristal: a wide card with the cover on its left.
+    Rectangle {
+      anchors.centerIn: parent
+      visible: icon.kind === "glass"
+      width: 44
+      height: 24
+      radius: 6
+      color: "transparent"
+      border.width: 2
+      border.color: root.ink
+
+      Rectangle {
+        x: 5
+        y: 5
+        width: 14
+        height: 14
+        radius: 2
+        color: root.ink
+      }
+
+      Rectangle {
+        x: 23
+        y: 7
+        width: 15
+        height: 3
+        radius: 1.5
+        color: root.ink
+        opacity: 0.7
+      }
+
+      Rectangle {
+        x: 23
+        y: 13
+        width: 10
+        height: 3
+        radius: 1.5
+        color: root.ink
+        opacity: 0.45
+      }
     }
   }
 

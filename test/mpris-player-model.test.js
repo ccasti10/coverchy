@@ -163,13 +163,18 @@ run("parseConfig reads hideInFullscreen as a boolean only", () => {
 
 run("nextTheme cycles through every theme and wraps around", () => {
   assert.strictEqual(Model.nextTheme("vinyl"), "vinyl-up")
-  assert.strictEqual(Model.nextTheme("cassette"), "vinyl")
+  assert.strictEqual(Model.nextTheme("cassette"), "turntable")
+  assert.strictEqual(Model.nextTheme("glass"), "vinyl")
   assert.strictEqual(Model.nextTheme("bogus"), "vinyl")
   let theme = "vinyl"
   const seen = new Set()
-  for (let i = 0; i < 6; i++) { seen.add(theme); theme = Model.nextTheme(theme) }
-  assert.strictEqual(seen.size, 6)
+  for (let i = 0; i < 9; i++) { seen.add(theme); theme = Model.nextTheme(theme) }
+  assert.strictEqual(seen.size, 9)
   assert.strictEqual(theme, "vinyl")
+})
+
+run("parseConfig accepts the turntable, polaroid and glass themes", () => {
+  for (const t of ["turntable", "polaroid", "glass"]) assert.strictEqual(Model.parseConfig(JSON.stringify({ theme: t })).theme, t)
 })
 
 run("findPlayerWindowAddress finds the player's Hyprland window", () => {

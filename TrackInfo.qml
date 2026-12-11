@@ -9,6 +9,10 @@ import qs.Commons
 Column {
   id: root
   property Item theme: null
+  // Width and text color, the theme's own by default. Cristal sets them to
+  // fit its card (white on the blurred art).
+  property real infoWidth: root.theme.discSize
+  property color ink: root.theme.inkColor
 
   readonly property int hAlign: root.theme.textAlign === "left" ? Text.AlignLeft : root.theme.textAlign === "right" ? Text.AlignRight : Text.AlignHCenter
   readonly property string textFamily: root.theme.fontFamily !== "" ? root.theme.fontFamily : Style.font.family
@@ -25,7 +29,7 @@ Column {
   spacing: 6
 
   Column {
-    width: root.theme.discSize
+    width: root.infoWidth
     spacing: 1
 
     Text {
@@ -42,7 +46,7 @@ Column {
         cursorShape: Qt.PointingHandCursor
         onClicked: root.theme.openPlayerRequested()
       }
-      color: root.theme.inkColor
+      color: root.ink
       font.bold: true
       font.family: root.textFamily
       font.pixelSize: root.bodySize
@@ -55,7 +59,7 @@ Column {
       width: parent.width
       horizontalAlignment: root.hAlign
       text: root.theme.artist
-      color: root.theme.inkColor
+      color: root.ink
       opacity: 0.75
       font.family: root.textFamily
       font.pixelSize: root.captionSize
@@ -67,7 +71,7 @@ Column {
 
   Item {
     id: progress
-    width: root.theme.discSize
+    width: root.infoWidth
     height: 16
     visible: root.theme.showProgress && root.theme.length > 0
     readonly property real fraction: root.theme.length > 0 ? Math.min(1, Math.max(0, root.theme.position / root.theme.length)) : 0
@@ -80,7 +84,7 @@ Column {
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
       text: root.formatTime(progress.shown * root.theme.length)
-      color: root.theme.inkColor
+      color: root.ink
       opacity: 0.7
       font.family: root.textFamily
       font.pixelSize: root.captionSize - 2
@@ -91,7 +95,7 @@ Column {
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       text: root.formatTime(root.theme.length)
-      color: root.theme.inkColor
+      color: root.ink
       opacity: 0.7
       font.family: root.textFamily
       font.pixelSize: root.captionSize - 2
@@ -113,7 +117,7 @@ Column {
         width: parent.width
         height: 4
         radius: 2
-        color: Qt.alpha(root.theme.inkColor, 0.22)
+        color: Qt.alpha(root.ink, 0.22)
       }
 
       Rectangle {
@@ -130,7 +134,7 @@ Column {
         width: 12
         height: 12
         radius: 6
-        color: root.theme.inkColor
+        color: root.ink
         visible: root.theme.canSeek && (barArea.containsMouse || progress.dragging)
       }
 

@@ -53,7 +53,10 @@ Item {
     : root.config.theme === "vinyl-disc" ? "VinylDiscTheme.qml"
     : root.config.theme === "cover" ? "CoverTheme.qml"
     : root.config.theme === "cd" ? "CdTheme.qml"
-    : root.config.theme === "cassette" ? "CassetteTheme.qml" : "VinylTheme.qml"
+    : root.config.theme === "cassette" ? "CassetteTheme.qml"
+    : root.config.theme === "turntable" ? "TurntableTheme.qml"
+    : root.config.theme === "polaroid" ? "PolaroidTheme.qml"
+    : root.config.theme === "glass" ? "GlassTheme.qml" : "VinylTheme.qml"
 
   property bool settingsOpen: false
   // IPC hide/show; for this session only, never saved.

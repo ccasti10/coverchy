@@ -12,7 +12,7 @@ const MIN_SIZE = 64
 const MAX_SIZE = 320
 
 const VALID_LAYERS = ["overlay", "background"]
-const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover", "cd", "cassette"]
+const VALID_THEMES = ["vinyl", "vinyl-up", "vinyl-disc", "cover", "cd", "cassette", "turntable", "polaroid", "glass"]
 const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 const VALID_SHADOWS = ["none", "subtle", "regular", "deep"]

@@ -11,7 +11,9 @@ Item {
   id: root
   property Item theme: null
   property HoverHandler hover: null
-  readonly property bool shown: root.hover.hovered
+  // Cristal shows them all the time (no hover handler needed then).
+  property bool alwaysShown: false
+  readonly property bool shown: root.alwaysShown || (root.hover !== null && root.hover.hovered)
   readonly property bool playing: root.theme.playing
   readonly property bool canNext: root.theme.canNext
   readonly property bool canPrev: root.theme.canPrev
