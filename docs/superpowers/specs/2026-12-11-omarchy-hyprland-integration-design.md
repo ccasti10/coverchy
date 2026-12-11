@@ -49,7 +49,8 @@ Checked against the installed shell (`/usr/share/omarchy/shell`):
 4. **IPC (`ShellIpc`, target `coverchy`)** for Hyprland bindings.
 5. **Open the player through Hyprland** when MPRIS `canRaise` is false.
 6. **Optional Omarchy palette** (`colorMode: "classic" | "omarchy"`).
-7. **Settings UI** for monitor, margin and the integration switches.
+7. **Settings UI** for monitor, margin and the integration switches, plus a
+   section *Atajos* where the user records their own keyboard shortcuts.
 8. **Diagnostics and docs**: layer rules in `tools/diagnose.sh`, bindings in
    the README.
 
@@ -81,6 +82,7 @@ Checked against the installed shell (`/usr/share/omarchy/shell`):
 | `avoidBar` | boolean | `true` | 1 |
 | `hideInFullscreen` | boolean | `true` | 2 |
 | `colorMode` | `"classic"` \| `"omarchy"` | `"classic"` | 6 |
+| `shortcuts` | object: IPC method → key combo (`"SUPER + SHIFT + M"`) | `{}` (none) | 7 |
 
 Invalid values fall back to the defaults in `parseConfig`.
 
@@ -138,6 +140,41 @@ Invalid values fall back to the defaults in `parseConfig`.
   completa"). Check the page still scrolls cleanly.
 - New animations use `Style.duration(ms)`.
 
+## User keyboard shortcuts (step 7)
+
+Decided 2026-12-11: the user records the combos in the settings window; no
+shortcut is bound by default.
+
+- **Storage:** `shortcuts` in `coverchy.json`, one entry per action:
+  `toggle`, `settings`, `playPause`, `next`, `previous`, `cycleTheme`,
+  `toggleLayer`. `parseConfig` keeps only known actions whose combo passes
+  `sanitizeKeyCombo`.
+- **`sanitizeKeyCombo(text)`** (pure, tested): the combo goes into Lua code,
+  so it is a trust boundary. Accept only `MOD + ... + KEY` with modifiers from
+  `SUPER SHIFT CTRL ALT` (each once, normalized order) and one key matching
+  `^[A-Za-z0-9_]{1,24}$` (letters, digits, F1-F24, XF86 names); at least one
+  modifier unless the key is an XF86 key. Anything else returns `""`.
+- **Applying:** Coverchy runs
+  `hyprctl eval 'hl.bind("<combo>", hl.dsp.exec_cmd("omarchy-shell coverchy <method>"), { description = "Coverchy: <action>" })'`
+  through a `Process` (argument array, no shell). Verified on Hyprland
+  0.57.2: `hl.bind` / `hl.unbind` work through `eval`, and an unknown key
+  fails with `Unknown key`. Before binding a combo it unbinds the combo it
+  bound before for that action. Runtime binds vanish when Hyprland reloads
+  its config, so Coverchy applies them again on the `configreloaded` raw
+  event and at startup.
+- **Conflicts:** before saving, compare against `hyprctl binds -j`
+  (`modmask` + `key`); a taken combo is refused with a message naming the
+  existing binding's description. Coverchy never unbinds a binding it did not
+  create.
+- **Recording UI:** section *Atajos* in `SettingsPanel.qml`, one row per
+  action with the current combo, *Grabar* and *Quitar*. While recording, the
+  settings window takes keyboard focus (`WlrKeyboardFocus.OnDemand` only
+  during recording, `None` otherwise); Escape cancels; the first non-modifier
+  key ends the recording. A combo Hyprland already uses never reaches the
+  window, so the row says to press a free combination.
+- The README keeps the `bindings.lua` example as the alternative for users who
+  manage their own Hyprland config.
+
 ## Delivery order
 
 1. `avoidBar` (`ExclusionMode`) + `monitor: "focused"` (`pickScreen`, tests).
@@ -146,7 +183,8 @@ Invalid values fall back to the defaults in `parseConfig`.
 4. `ShellIpc` (`nextTheme`, tests).
 5. `openPlayer()` Hyprland fallback (`findPlayerWindowAddress`, tests).
 6. `colorMode: "omarchy"`.
-7. Settings UI: Monitor, Margen, Integración, Paleta.
+7. Settings UI: Monitor, Margen, Integración, Paleta, Atajos (`shortcuts`,
+   `sanitizeKeyCombo`, tests).
 8. `tools/diagnose.sh` layer rules, README bindings, CHANGELOG, version 1.4.0.
 
 ## Verification
