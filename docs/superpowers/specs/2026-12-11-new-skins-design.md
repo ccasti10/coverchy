@@ -40,7 +40,8 @@ considered worth it for three themes.
   is unknown). Paused: it swings back to its rest, off the record, with a
   short animation.
 - A small light next to the knob in `Color.accent`.
-- Hover: controls centered on the platter, volume at the plinth's bottom.
+- Hover: controls centered on the platter, volume on the record under them
+  (the plinth has no room below the platter).
 - `TrackInfo` under the plinth.
 
 ## 2 · Polaroid (`polaroid`)
@@ -65,8 +66,8 @@ considered worth it for three themes.
   translucent border, rounded corners.
 - Size: art side = `discSize * 0.6` (at least 64), card height = art + 44,
   card width = art + 44 + a ~280 px text column.
-- Title, artist · album, controls always visible (no hover), progress at the
-  bottom. No volume slider (user-approved).
+- Title and artist with the progress (the shared `TrackInfo`, white text),
+  then the controls, always visible (no hover). No volume slider (user-approved).
 - Text in white on the darkened blur, whatever the palette.
 
 ## Non-goals
