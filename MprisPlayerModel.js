@@ -17,6 +17,11 @@ const VALID_TEXT_ALIGNS = ["left", "center", "right"]
 const VALID_CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"]
 const VALID_SHADOWS = ["none", "subtle", "regular", "deep"]
 
+// The theme after `theme` in VALID_THEMES, wrapping around (IPC cycleTheme).
+function nextTheme(theme) {
+  return VALID_THEMES[(VALID_THEMES.indexOf(theme) + 1) % VALID_THEMES.length]
+}
+
 function parseConfig(rawText) {
   const cfg = defaultConfig()
   let parsed
@@ -128,6 +133,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     defaultConfig: defaultConfig,
     parseConfig: parseConfig,
+    nextTheme: nextTheme,
     hasMetadata: hasMetadata,
     selectActivePlayer: selectActivePlayer,
     sanitizeArtUrl: sanitizeArtUrl,

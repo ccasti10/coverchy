@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
+import qs.Commons
 import "MprisPlayerModel.js" as MprisPlayerModel
 
 Item {
@@ -53,6 +54,8 @@ Item {
     : root.config.theme === "cassette" ? "CassetteTheme.qml" : "VinylTheme.qml"
 
   property bool settingsOpen: false
+  // IPC hide/show; for this session only, never saved.
+  property bool hiddenByUser: false
 
   // Locking the session closes the settings window, and it cannot be opened
   // while locked, so it is not waiting there after unlocking.
@@ -85,21 +88,9 @@ Item {
   }
 
   function saveSetting(key, value) {
-    var next = {
-      layer: root.config.layer,
-      corner: root.config.corner,
-      margin: root.config.margin,
-      monitor: root.config.monitor,
-      size: root.sizeName !== "" ? root.sizeName : root.config.size,
-      theme: root.config.theme,
-      textAlign: root.config.textAlign,
-      fontFamily: root.config.fontFamily,
-      fontSize: root.config.fontSize,
-      showProgress: root.config.showProgress,
-      accentColor: root.config.accentColor,
-      shadow: root.config.shadow,
-      dimWhenPaused: root.config.dimWhenPaused
-    }
+    // Copy every key, so a key the settings window does not show is kept.
+    var next = Object.assign({}, root.config)
+    if (root.sizeName !== "") next.size = root.sizeName
     next[key] = value
     var text = JSON.stringify(next, null, 2) + "\n"
     // Apply now instead of waiting for the file watcher: on quick clicks it
@@ -271,10 +262,35 @@ Item {
     if (root.activePlayer && root.activePlayer.canGoPrevious) root.activePlayer.previous()
   }
 
+  // For Hyprland bindings: omarchy-shell coverchy <method>
+  ShellIpc {
+    target: "coverchy"
+
+    function toggle(): string { root.hiddenByUser = !root.hiddenByUser; return root.hiddenByUser ? "hidden" : "shown" }
+    function show(): string { root.hiddenByUser = false; return "ok" }
+    function hide(): string { root.hiddenByUser = true; return "ok" }
+    function settings(): string {
+      if (root.sessionLocked) return "locked"
+      root.settingsOpen = !root.settingsOpen
+      return root.settingsOpen ? "open" : "closed"
+    }
+    function toggleLayer(): string {
+      root.saveSetting("layer", root.config.layer === "overlay" ? "background" : "overlay")
+      return root.config.layer
+    }
+    function cycleTheme(): string {
+      root.saveSetting("theme", MprisPlayerModel.nextTheme(root.config.theme))
+      return root.config.theme
+    }
+    function playPause(): string { root.togglePlaying(); return "ok" }
+    function next(): string { root.nextTrack(); return "ok" }
+    function previous(): string { root.previousTrack(); return "ok" }
+  }
+
   PanelWindow {
     id: panel
     screen: root.targetScreen
-    visible: root.configReady && root.hasMedia && root.targetScreen !== null && !root.fullscreenBlocked
+    visible: root.configReady && root.hasMedia && root.targetScreen !== null && !root.fullscreenBlocked && !root.hiddenByUser
     color: "transparent"
     implicitWidth: themeLoader.item ? themeLoader.item.implicitWidth : root.config.size + 48
     implicitHeight: themeLoader.item ? themeLoader.item.implicitHeight : root.config.size + 132

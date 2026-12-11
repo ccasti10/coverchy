@@ -84,6 +84,14 @@ focused monitor, frozen while the settings window is open, or `""` = first), `av
 whole theme Loader, not the theme). Invalid values fall back to the
 defaults in `parseConfig`; never trust the file's content.
 
+## IPC
+
+`ShellIpc { target: "coverchy" }` in `Coverchy.qml`; call it with
+`omarchy-shell coverchy <method>` (`qs ipc` needs `-p $OMARCHY_PATH/shell`).
+Functions need typed returns (`function toggle(): string`). `hiddenByUser` is
+session-only. `saveSetting` copies the whole config, so any new key survives
+saves from the settings window.
+
 ## Gotchas (learned the hard way)
 
 - **No implicit QML types between files** of a third-party plugin: use

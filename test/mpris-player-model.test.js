@@ -161,6 +161,17 @@ run("parseConfig reads hideInFullscreen as a boolean only", () => {
   assert.strictEqual(Model.parseConfig(JSON.stringify({ hideInFullscreen: 0 })).hideInFullscreen, true)
 })
 
+run("nextTheme cycles through every theme and wraps around", () => {
+  assert.strictEqual(Model.nextTheme("vinyl"), "vinyl-up")
+  assert.strictEqual(Model.nextTheme("cassette"), "vinyl")
+  assert.strictEqual(Model.nextTheme("bogus"), "vinyl")
+  let theme = "vinyl"
+  const seen = new Set()
+  for (let i = 0; i < 6; i++) { seen.add(theme); theme = Model.nextTheme(theme) }
+  assert.strictEqual(seen.size, 6)
+  assert.strictEqual(theme, "vinyl")
+})
+
 run("pickScreen returns null when there are no screens", () => {
   assert.strictEqual(Model.pickScreen([], ""), null)
   assert.strictEqual(Model.pickScreen(undefined, ""), null)

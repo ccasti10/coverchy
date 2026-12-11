@@ -12,6 +12,11 @@
   by default; maximized windows do not count).
 - Locking the session closes the settings window, so it is not left open
   after unlocking, and it cannot be opened while the session is locked.
+- Keyboard shortcuts: `omarchy-shell coverchy <method>` shows or hides the
+  widget, opens the settings, switches layer or theme and controls playback.
+  See *Keyboard shortcuts* in the README.
+- Saving from the settings window keeps keys it does not show (such as
+  `avoidBar` and `hideInFullscreen`) instead of resetting them.
 
 ## 1.3.0
 

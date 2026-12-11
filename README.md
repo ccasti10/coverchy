@@ -109,6 +109,24 @@ the art as a `data:` URI will show a placeholder. mpv-mpris does that for art
 embedded in the file, but sends a `file://` URL when there is a `cover.jpg`
 next to it.
 
+## Keyboard shortcuts
+
+Coverchy answers IPC calls, so you can bind keys to it in
+`~/.config/hypr/bindings.lua`:
+
+```lua
+o.bind("SUPER + SHIFT + M", "Coverchy: show/hide", "omarchy-shell coverchy toggle")
+o.bind("SUPER + SHIFT + ALT + M", "Coverchy: settings", "omarchy-shell coverchy settings")
+```
+
+| Method | Effect |
+|---|---|
+| `toggle`, `show`, `hide` | show or hide the widget until the shell restarts (not saved) |
+| `settings` | open or close the settings window |
+| `toggleLayer` | switch between `overlay` and `background` (saved) |
+| `cycleTheme` | switch to the next theme (saved) |
+| `playPause`, `next`, `previous` | control the player |
+
 ## Reporting a problem
 
 Right-click the widget and press **Informar issue**, then paste the result into a
