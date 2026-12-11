@@ -2,7 +2,7 @@
 // Pure logic for Coverchy: no Quickshell types, so it is plain Node-testable.
 
 function defaultConfig() {
-  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false }
+  return { layer: "overlay", corner: "bottom-right", margin: 24, monitor: "", size: 200, theme: "vinyl", textAlign: "center", fontFamily: "", fontSize: 0, showProgress: true, accentColor: "#d9482b", shadow: "regular", dimWhenPaused: false, avoidBar: true }
 }
 
 // Named sizes = side of the square sleeve in pixels (the record peeking out
@@ -47,6 +47,7 @@ function parseConfig(rawText) {
   }
   if (VALID_SHADOWS.indexOf(parsed.shadow) !== -1) cfg.shadow = parsed.shadow
   if (typeof parsed.dimWhenPaused === "boolean") cfg.dimWhenPaused = parsed.dimWhenPaused
+  if (typeof parsed.avoidBar === "boolean") cfg.avoidBar = parsed.avoidBar
 
   return cfg
 }
@@ -88,11 +89,13 @@ function sanitizeArtUrl(url) {
   return ""
 }
 
-function pickScreen(screens, monitorName) {
+// monitorName "focused" follows Hyprland's focused monitor (focusedName).
+function pickScreen(screens, monitorName, focusedName) {
   const list = toList(screens)
-  if (monitorName) {
+  const wanted = monitorName === "focused" ? focusedName : monitorName
+  if (wanted) {
     for (let i = 0; i < list.length; i++) {
-      if (list[i] && list[i].name === monitorName) return list[i]
+      if (list[i] && list[i].name === wanted) return list[i]
     }
   }
   return list.length > 0 ? list[0] : null

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The widget no longer sits under Omarchy's bar: it stays clear of any panel
+  that reserves screen space (`avoidBar`, on by default; `false` restores the
+  old behavior).
+- `"monitor": "focused"` follows the monitor that has Hyprland's focus. It
+  stays put while the settings window is open.
+
 ## 1.3.0
 
 - New settings window in the style of Sleeve's preferences: a section sidebar

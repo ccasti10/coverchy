@@ -22,7 +22,8 @@ run("defaultConfig returns the expected shape", () => {
     showProgress: true,
     accentColor: "#d9482b",
     shadow: "regular",
-    dimWhenPaused: false
+    dimWhenPaused: false,
+    avoidBar: true
   })
 })
 
@@ -116,6 +117,19 @@ run("pickScreen matches by name and falls back to the first screen", () => {
   assert.strictEqual(Model.pickScreen(screens, "DP-2"), screens[1])
   assert.strictEqual(Model.pickScreen(screens, "nonexistent"), screens[0])
   assert.strictEqual(Model.pickScreen(screens, ""), screens[0])
+})
+
+run("pickScreen follows the focused monitor for \"focused\"", () => {
+  const screens = [{ name: "eDP-1" }, { name: "DP-2" }]
+  assert.strictEqual(Model.pickScreen(screens, "focused", "DP-2"), screens[1])
+  assert.strictEqual(Model.pickScreen(screens, "focused", ""), screens[0])
+  assert.strictEqual(Model.pickScreen(screens, "focused", "gone"), screens[0])
+  assert.strictEqual(Model.pickScreen(screens, "DP-2", "eDP-1"), screens[1])
+})
+
+run("parseConfig reads avoidBar as a boolean only", () => {
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ avoidBar: false })).avoidBar, false)
+  assert.strictEqual(Model.parseConfig(JSON.stringify({ avoidBar: "no" })).avoidBar, true)
 })
 
 run("pickScreen returns null when there are no screens", () => {

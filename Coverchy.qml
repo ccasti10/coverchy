@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import "MprisPlayerModel.js" as MprisPlayerModel
 
@@ -205,7 +206,15 @@ Item {
   readonly property bool canNext: root.activePlayer !== null && !!root.activePlayer.canGoNext
   readonly property bool canPrev: root.activePlayer !== null && !!root.activePlayer.canGoPrevious
 
-  readonly property var targetScreen: MprisPlayerModel.pickScreen(Quickshell.screens, root.config.monitor)
+  // monitor "focused": follow Hyprland's focused monitor, but not while the
+  // settings window is open, so it does not jump screens under the pointer.
+  readonly property string hyprFocusedMonitor: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+  property string followedMonitor: ""
+  onHyprFocusedMonitorChanged: if (!root.settingsOpen) root.followedMonitor = root.hyprFocusedMonitor
+  onSettingsOpenChanged: if (!root.settingsOpen) root.followedMonitor = root.hyprFocusedMonitor
+  Component.onCompleted: root.followedMonitor = root.hyprFocusedMonitor
+
+  readonly property var targetScreen: MprisPlayerModel.pickScreen(Quickshell.screens, root.config.monitor, root.followedMonitor)
   readonly property bool anchorTop: root.config.corner.indexOf("top") !== -1
   readonly property bool anchorBottom: root.config.corner.indexOf("bottom") !== -1
   readonly property bool anchorLeft: root.config.corner.indexOf("left") !== -1
@@ -248,7 +257,9 @@ Item {
     WlrLayershell.namespace: "coverchy"
     WlrLayershell.layer: root.config.layer === "background" ? WlrLayer.Background : WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
+    // Normal keeps the widget off exclusive zones (Omarchy's bar, other panels);
+    // the bar drops its zone itself while hidden.
+    exclusionMode: root.config.avoidBar ? ExclusionMode.Normal : ExclusionMode.Ignore
 
     // Input only lands on the theme's visible content; the transparent
     // padding around it passes clicks and scroll to whatever is underneath.

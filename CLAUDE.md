@@ -73,7 +73,9 @@ the theme tiles in `SettingsPanel.qml` (with a `ThemeIcon` drawing), add a test 
 
 ## Config keys (`coverchy.json`)
 
-`layer` (overlay|background), `corner`, `margin`, `monitor`, `size`
+`layer` (overlay|background), `corner`, `margin`, `monitor` (name, `focused` = Hyprland's
+focused monitor, frozen while the settings window is open, or `""` = first), `avoidBar`
+(bool; `ExclusionMode.Normal` vs `Ignore`, so the compositor clears the bar), `size`
 (s|m|l|xl or 64-320, clamped), `theme`, `textAlign` (left|center|right), `fontFamily`,
 `fontSize` (8-32, 0 = default), `showProgress`, `accentColor` (`#rrggbb`, used by the cassette stripe), `shadow`
 (none|subtle|regular|deep), `dimWhenPaused` (bool; `Coverchy.qml` fades the

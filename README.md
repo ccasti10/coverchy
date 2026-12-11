@@ -96,7 +96,8 @@ over automatically the first time.
 | `dimWhenPaused` | `true` fades the widget while paused (full again on hover) | `false` |
 | `corner` | `"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"` | `"bottom-right"` |
 | `margin` | pixels from the screen edge (0-200) | `24` |
-| `monitor` | a screen name from `hyprctl monitors`, `""` = first screen | `""` |
+| `monitor` | a screen name from `hyprctl monitors`, `"focused"` = the monitor with Hyprland's focus, `""` = first screen | `""` |
+| `avoidBar` | `true` keeps the widget off Omarchy's bar (and any other panel that reserves space); `false` lets it sit under it | `true` |
 | `layer` | `"overlay"` (above windows) or `"background"` (behind them, like the wallpaper) | `"overlay"` |
 
 Invalid values fall back to the default. If you want a corner that is never in
