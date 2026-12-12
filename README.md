@@ -7,6 +7,10 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
 [Sleeve](https://replay.software/sleeve) for macOS.
 
 <p align="center">
+  <img src="docs/demo.webp" alt="Coverchy in use: hover controls, the nine themes and the settings window" width="720">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/vinyl.png" alt="Vinilo lateral theme" height="260">
   <img src="docs/screenshots/vinyl-up.png" alt="Vinilo arriba theme" height="260">
   <img src="docs/screenshots/vinyl-disc.png" alt="Vinyl theme" height="260">
