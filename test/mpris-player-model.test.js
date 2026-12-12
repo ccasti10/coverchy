@@ -38,6 +38,31 @@ run("parseConfig falls back to defaults on empty input", () => {
   assert.deepStrictEqual(Model.parseConfig(undefined), Model.defaultConfig())
 })
 
+run("parseConfig falls back to defaults for non-object JSON", () => {
+  for (const input of ["null", "true", "42", '"vinyl"']) {
+    assert.deepStrictEqual(Model.parseConfig(input), Model.defaultConfig())
+  }
+})
+
+run("parseConfig ignores inherited size names and non-string shortcuts", () => {
+  for (const size of ["constructor", "__proto__", "toString"]) {
+    const cfg = Model.parseConfig(JSON.stringify({ size, theme: "cd" }))
+    assert.strictEqual(cfg.size, 143)
+    assert.strictEqual(cfg.theme, "cd")
+  }
+  const cfg = Model.parseConfig(JSON.stringify({ theme: "cd", shortcuts: { toggle: { toString: null }, next: ["SUPER + N"], playPause: "SUPER + P" } }))
+  assert.deepStrictEqual(cfg.shortcuts, { playPause: "SUPER + P" })
+  assert.strictEqual(cfg.theme, "cd")
+})
+
+run("isConfigText tells a JSON object from a broken or other document", () => {
+  assert.strictEqual(Model.isConfigText('{"theme":"cd"}'), true)
+  assert.strictEqual(Model.isConfigText("{}"), true)
+  for (const text of ['{"theme":"cd"', "", "null", "[1]", '"x"', '{"a":1}{"b":2}', undefined, null]) {
+    assert.strictEqual(Model.isConfigText(text), false)
+  }
+})
+
 run("parseConfig accepts valid overrides", () => {
   const cfg = Model.parseConfig(JSON.stringify({
     layer: "background",
@@ -153,6 +178,7 @@ run("isFullscreenOnScreen detects a true fullscreen window covering the screen",
   assert.strictEqual(Model.isFullscreenOnScreen([full], 1, true, "special:scratch", screen), false)
   assert.strictEqual(Model.isFullscreenOnScreen([win(special, 2, [0, 0], [3440, 1440])], 1, false, "special:scratch", screen), true)
   assert.strictEqual(Model.isFullscreenOnScreen(undefined, 1, true, null, screen), false)
+  assert.strictEqual(Model.isFullscreenOnScreen([null, { workspace: null }, full], 1, true, null, screen), true)
   assert.strictEqual(Model.isFullscreenOnScreen([full], 1, true, null, null), false)
 })
 
@@ -195,6 +221,7 @@ run("findPlayerWindowAddress finds the player's Hyprland window", () => {
   assert.strictEqual(Model.findPlayerWindowAddress(wins, "mpv", "mpv"), "")
   assert.strictEqual(Model.findPlayerWindowAddress(wins, "", ""), "")
   assert.strictEqual(Model.findPlayerWindowAddress(undefined, "spotify", ""), "")
+  assert.strictEqual(Model.findPlayerWindowAddress([{ appId: "Spotify" }, wins[1]], "spotify", ""), "0x2b")
   // an address that is not hex never reaches the dispatch
   assert.strictEqual(Model.findPlayerWindowAddress([{ address: "0x1\" })", appId: "mpv" }], "mpv", ""), "")
 })
@@ -339,6 +366,18 @@ run("findBindingConflict finds the same key and modifiers", () => {
   assert.strictEqual(Model.findBindingConflict([{ modmask: 193, key: "M", description: "Locked" }], "M", 65).description, "Locked")
 })
 
+run("normalizeKeyName accepts missing key names and preserves keypad digits", () => {
+  assert.strictEqual(Model.normalizeKeyName(undefined), "")
+  assert.strictEqual(Model.normalizeKeyName(null), "")
+  assert.deepStrictEqual(Model.comboKeyMask("CTRL + KP_7"), { key: "KP_7", mask: 8 })
+})
+
+run("shortcutProblem explains conflicts with unnamed or unknown bindings", () => {
+  const bind = { key: "Q", modmask: 64 }
+  assert.strictEqual(Model.shortcutProblem([bind], "toggle", "SUPER + Q"), "SUPER + Q ya está asignado a «otro atajo de Hyprland».")
+  assert.strictEqual(Model.shortcutProblem([{ ...bind, description: "Coverchy: custom" }], "toggle", "SUPER + Q"), "SUPER + Q ya está asignado a «Coverchy: custom».")
+})
+
 run("shortcutProblem refuses taken or modifier-less combos", () => {
   const binds = [
     { modmask: 64, key: "Q", description: "Close window", submap: "" },
@@ -367,3 +406,38 @@ run("shortcutSyncScript binds only sanitized combos of known actions", () => {
   assert.ok(script.indexOf('hl.define_submap("coverchy-record"') !== -1)
   assert.ok(Model.shortcutSyncScript(null).indexOf("local wanted = {  }") !== -1)
 })
+
+// Runs the sync scripts in a real Lua against a fake `hl` that rejects one
+// combo, and returns the combos left bound for each step. Skipped without lua.
+const lua = ["lua", "lua5.4"].find(bin => require("child_process").spawnSync(bin, ["-v"]).status === 0)
+function runSyncSteps(steps, rejected) {
+  const fake = [
+    'binds = {}',
+    'hl = { dsp = { exec_cmd = function(c) return c end }, define_submap = function() end }',
+    'function hl.bind(combo, cmd)',
+    // Like Hyprland 0.57.2: a rejected combo returns nil, it does not raise.
+    '  if combo == "' + rejected + '" then return nil end',
+    '  if type(cmd) ~= "string" then return {} end',
+    '  local h = { combo = combo }',
+    '  function h:remove() binds[self] = nil end',
+    '  binds[h] = true',
+    '  return h',
+    'end',
+    'function dump() local out = {} for h in pairs(binds) do table.insert(out, h.combo) end table.sort(out) print(table.concat(out, ",")) end'
+  ]
+  const body = steps.map(s => 'pcall(load(' + JSON.stringify(Model.shortcutSyncScript(s)) + ')) dump()')
+  const res = require("child_process").spawnSync(lua, ["-"], { input: fake.concat(body).join("\n") })
+  assert.strictEqual(String(res.stderr), "")
+  return String(res.stdout).trim().split("\n")
+}
+
+if (lua) run("shortcutSyncScript keeps the old bind when Hyprland rejects the new one", () => {
+  assert.deepStrictEqual(runSyncSteps([
+    { toggle: "SUPER + M" },                    // first bind
+    { toggle: "SUPER + M" },                    // idempotent
+    { toggle: "SUPER + BAD" },                  // rejected: the old one stays
+    { toggle: "SUPER + N", next: "SUPER + B" }, // replaced, one bind per action
+    { next: "SUPER + B" }                       // removed on purpose
+  ], "SUPER + BAD"), ["SUPER + M", "SUPER + M", "SUPER + M", "SUPER + B,SUPER + N", "SUPER + B"])
+})
+else console.log("skip - shortcutSyncScript Lua run (no lua)")

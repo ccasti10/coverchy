@@ -528,7 +528,7 @@ Item {
             textFormat: Text.PlainText
             width: issueCard.innerWidth
             wrapMode: Text.WordWrap
-            text: "Copia al portapapeles un informe de diagnóstico (sin títulos de canciones ni datos personales) listo para pegar en un issue de GitHub."
+            text: "Copia al portapapeles un informe de diagnóstico: versiones, tus ajustes de Coverchy, reproductores activos y avisos recientes del shell, sin títulos de canciones y con tu carpeta personal como ~. Revísalo antes de pegarlo en un issue de GitHub."
             color: root.ink
             opacity: 0.75
             font.pixelSize: Style.font.caption + 1
@@ -863,7 +863,6 @@ Item {
       textFormat: Text.PlainText
       anchors.verticalCenter: parent.verticalCenter
       visible: slider.label !== ""
-      width: visible ? implicitWidth : 0
       text: slider.label
       color: root.ink
       font.pixelSize: 14
@@ -871,7 +870,7 @@ Item {
 
     Item {
       id: track
-      anchors.left: sliderLabel.right
+      anchors.left: slider.label !== "" ? sliderLabel.right : parent.left
       anchors.leftMargin: slider.label !== "" ? 14 : 0
       anchors.right: valueBox.left
       anchors.rightMargin: 18

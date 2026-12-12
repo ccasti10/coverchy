@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.0.1
+
+- *Informar issue* no longer copies log lines from other programs that
+  mention Coverchy (a terminal's command line, for example): only the shell's
+  own lines. Your home folder is written as `~`, and only the known keys of
+  `coverchy.json` with values Coverchy accepts are included (for shortcuts,
+  only which actions have one), comments in your layer rules are left out,
+  and the last commit is shown only for the plugin's own checkout (never a
+  dotfiles repository around it). The button no longer says "copied" when
+  the report failed.
+- A broken `coverchy.json` (a typo while editing it) no longer replaces the
+  settings in use; on start it gives the defaults. Its text is saved to
+  `coverchy.json.broken` before a change from the settings window overwrites
+  it. Deleting `coverchy.json`, or a file Coverchy cannot read, no longer
+  brings back the settings of a `settings.json` from 1.2; that migration now
+  runs only on a start without `coverchy.json`, and copies only valid
+  settings. When a setting cannot be saved (permissions), the widget shows
+  what the file really holds instead of the unsaved value.
+- A `size` of `"constructor"` or `"__proto__"`, or a shortcut that is not a
+  string, in a hand-edited `coverchy.json` no longer stops the widget from
+  loading: they fall back to the defaults.
+- If Hyprland refuses a new shortcut, the previous one keeps working.
+- No more "Binding loop" warning from the sliders in the settings window.
+- `tools/deploy.sh` fails with the restart's exit code when
+  `omarchy restart shell` fails, instead of reporting success. It refuses a
+  destination that is not empty and is not a Coverchy deploy (a typo such as
+  `~` used to delete its QML/JS files and make it readable by others) or a
+  git checkout (a clone or worktree), and it keeps the destination's
+  permissions.
+
 ## 2.0.0
 
 **Breaking:** the colors always follow the Omarchy theme, so `colorMode` and

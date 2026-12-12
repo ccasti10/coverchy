@@ -46,7 +46,8 @@ MPRIS: Spotify, browsers, mpv, and so on. Inspired by
   (record keyboard shortcuts) and *Ayuda*.
   Changes apply live.
 - **Report a problem** from *Ayuda*: *Informar issue* copies a diagnostics
-  report ready to paste into a GitHub issue (no track titles, no personal data).
+  report ready to paste into a GitHub issue (no track titles; your home folder
+  is written as `~`).
 - **Light on resources**: it runs inside the shell (no extra process), decodes
   the cover at the size it is drawn, and only polls the player while it plays.
 
@@ -92,8 +93,11 @@ clicks over its own content; the transparent space around it lets clicks through
 Everything is available in the settings window. The values live in
 `~/.config/omarchy/coverchy.json` (created on first change; see
 `settings.example.json`) and are applied live when the file changes. Versions up
-to 1.2 kept them in `settings.json` inside the plugin folder; that file is copied
-over automatically the first time.
+to 1.2 kept them in `settings.json` inside the plugin folder; its valid settings
+are copied over on the first start without `coverchy.json`. If the file is
+not valid JSON (a typo while editing it), Coverchy keeps the settings it was
+using, or the defaults on start, and saves the broken text to
+`coverchy.json.broken` before anything overwrites it.
 
 | Key | Values | Default |
 |---|---|---|
@@ -173,6 +177,15 @@ o.bind("SUPER + SHIFT + ALT + M", "Coverchy: settings", "omarchy-shell coverchy 
 
 Right-click the widget and press **Informar issue**, then paste the result into a
 [new issue](../../issues/new/choose). You can also run `tools/diagnose.sh`.
+
+The report has the plugin and tool versions, your settings as Coverchy reads
+them (a key or a value Coverchy would not accept is left out; for shortcuts,
+only which actions have one), the running MPRIS players,
+your Hyprland layer rules without their comments, Coverchy's shortcuts as
+Hyprland has them and the shell's recent Coverchy log lines (lines from other
+programs are left out). It has no track titles, and your home folder is
+written as `~`. It only goes to the clipboard, so read it before you post it
+(a clipboard history such as `cliphist` keeps a copy).
 
 ## Development
 

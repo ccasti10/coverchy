@@ -37,7 +37,7 @@ macOS app Sleeve. Language of the UI: Spanish. Code and comments: English.
 | `Controls.qml` | Prev / play-pause / next row of round buttons (play filled with `Color.accent`), shared by all themes; the square-cover themes place it at the bottom of the cover over a gradient, the others centered |
 | `VolumeControl.qml` | Speaker icon + slider for the player's MPRIS volume, shared by all themes |
 | `SettingsPanel.qml` | Right-click settings window: section sidebar and cards built from inline `Card` (flat section) / `Segmented` / `Tile` / `SliderRow` / `SwitchRow` / `Chip` components drawn like mockup A (`docs/superpowers/specs/2026-12-11-controls-redesign-design.md`); not the shell kit, whose monospace theme font and bordered chips the user rejected (pure view; emits `changed(key, value)`) |
-| `~/.config/omarchy/coverchy.json` | User config (outside the repo and the plugin folder), watched live and rewritten by the settings window. Older `settings.json` in the plugin folder is migrated once |
+| `~/.config/omarchy/coverchy.json` | User config (outside the repo and the plugin folder), watched live and rewritten by the settings window. Older `settings.json` in the plugin folder is migrated (valid settings only) on a start without `coverchy.json`, never after a later delete or a read error; a broken file keeps the settings in use and is copied to `coverchy.json.broken` |
 | `tools/diagnose.sh` | Prints the Markdown diagnostics report for issues |
 | `test/mpris-player-model.test.js` | Node tests for `MprisPlayerModel.js` |
 
@@ -150,6 +150,12 @@ leaves it on save, cancel, close, lock and after 15 s. Hyprland 0.57.2 tells
   with `inotifywait` and reloads the whole plugin on any write (only `.git`
   and `__pycache__` are ignored), which closes the settings window. That is why
   the config lives in `~/.config/omarchy/coverchy.json`.
+- **`Color` warnings in an isolated `quickshell -p` harness are false
+  positives:** there `import qs.Commons` resolves bare `Color` to QtQuick's
+  `QQuickColor` (Qt 6.12). The real shell resolves Omarchy's singleton.
+- **`tools/diagnose.sh` reads only `journalctl -t omarchy-shell`** and writes
+  `$HOME` as `~`: other programs' journal lines can mention coverchy in a
+  command line full of private paths.
 - The settings window is a separate, centered overlay window and a transparent top-layer
   window catches clicks outside it to close it.
 
@@ -158,7 +164,9 @@ leaves it on save, cancel, close, lock and after 15 s. Hyprland 0.57.2 tells
 The source repo is `~/Developer/02-myprojects/omarchy/coverchy`. The shell loads
 a runtime copy from `~/.config/omarchy/plugins/io.github.ccasti10.coverchy/`
 (QML and JS only, no docs, tests or `.git`), which `tools/deploy.sh` rebuilds.
-Never edit the copy: the next deploy overwrites it. The user's configuration is
+Never edit the copy: the next deploy overwrites it. `deploy.sh` refuses a
+destination that is not empty and has no Coverchy `manifest.json` (a typo such as
+`~` would lose files to `--delete`) or a git checkout, and keeps the destination's permissions. The user's configuration is
 not there but in `~/.config/omarchy/coverchy.json`. If the repo is
 cloned straight into the plugin folder (as `omarchy plugin add` does), skip the
 deploy and just run `omarchy restart shell`.
@@ -174,11 +182,12 @@ grim /tmp/shot.png                          # screenshot, then crop the bottom-r
 
 Move the cursor to test hover (a few small steps are needed for the shell to
 see the motion): `hyprctl dispatch "hl.dsp.cursor.move({x=3290,y=1250})"`.
-There is no tool here to synthesize clicks, so clicks must be tested by the
-user. To check the settings window without a click, set `settingsOpen` to `true`
-in the deployed `Coverchy.qml` (and `section` in `SettingsPanel.qml` for another
-section), restart the shell, capture only the centered window (it is opaque),
-then run `tools/deploy.sh` to put the real files back.
+Clicks and drags cannot be synthesized with the repo's own tools: the user
+tests them, or a local uinput virtual mouse does if one is available (it is
+not part of the repo).
+To show a section without clicks, set `settingsOpen` to `true` in the deployed
+`Coverchy.qml` (and `section` in `SettingsPanel.qml`), restart the shell,
+capture the window, then run `tools/deploy.sh` to put the real files back.
 
 Do not commit the user's own `settings.json` changes together with code.
 

@@ -4,12 +4,24 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   node:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4
       - run: node test/mpris-player-model.test.js
+      - run: bash -n tools/deploy.sh && bash -n tools/diagnose.sh
+      # diagnose.sh reads the valid values from MprisPlayerModel.js: the theme
+      # of the example config must come through.
+      - run: |
+          d=$(mktemp -d) && mkdir "$d/omarchy" && cp settings.example.json "$d/omarchy/coverchy.json"
+          XDG_CONFIG_HOME="$d" bash tools/diagnose.sh | grep -q '"theme": "vinyl"'

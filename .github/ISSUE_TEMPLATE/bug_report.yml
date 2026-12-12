@@ -33,6 +33,7 @@ body:
       label: Diagnostics
       description: |
         Paste the output of `tools/diagnose.sh` (or use "Informar issue" in the
-        settings card, then paste). It has no track titles or personal data.
+        settings card, then paste). It has no track titles, and your home
+        folder is written as ~. Read it before you submit it.
     validations:
       required: true

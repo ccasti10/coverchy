@@ -32,8 +32,12 @@ Item {
   // for one beat so the surface is re-created on the new layer.
   property bool configReady: false
   property string appliedLayer: ""
+  // Set by the first applyConfig: from then on a missing, unreadable or broken
+  // file keeps the settings in use instead of migrating or resetting them.
+  property bool configLoaded: false
 
   function applyConfig(cfg) {
+    root.configLoaded = true
     var layerChanged = root.configReady && cfg.layer !== root.appliedLayer
     var shortcutsChanged = JSON.stringify(cfg.shortcuts) !== JSON.stringify(root.config.shortcuts)
     root.config = cfg
@@ -74,7 +78,7 @@ Item {
 
   Process {
     id: diagnoseProcess
-    command: ["bash", "-c", "bash \"$1\" | wl-copy", "_", root.diagnoseScript]
+    command: ["bash", "-c", "set -o pipefail; bash \"$1\" | wl-copy", "_", root.diagnoseScript]
     onExited: (code) => {
       root.diagnosticsCopied = code === 0
       diagnosticsReset.restart()
@@ -121,17 +125,43 @@ Item {
     printErrors: false
     // Synchronous writes, so a reload never reads the value before the last click.
     blockWrites: true
-    onLoaded: root.applyConfig(MprisPlayerModel.parseConfig(text()))
-    onLoadFailed: legacySettingsFile.path = root.legacyConfigPath
+    onLoaded: {
+      var raw = text()
+      if (!MprisPlayerModel.isConfigText(raw)) {
+        // Broken or half-written: keep a copy before a later save replaces it,
+        // and keep the settings in use (the defaults on startup).
+        if (raw.trim() !== "") brokenConfigFile.setText(raw)
+        if (root.configLoaded) return
+      }
+      root.applyConfig(MprisPlayerModel.parseConfig(raw))
+    }
+    // Migrate only when the file does not exist on startup, so deleting it
+    // later or a read error never brings the old settings back.
+    onLoadFailed: (error) => {
+      if (root.configLoaded) return
+      if (error === FileViewError.FileNotFound) legacySettingsFile.path = root.legacyConfigPath
+      else root.applyConfig(MprisPlayerModel.defaultConfig())
+    }
+    // Not written (permissions): show what the file really holds.
+    onSaveFailed: reload()
     onFileChanged: reload()
+  }
+
+  FileView {
+    id: brokenConfigFile
+    path: root.configPath + ".broken"
+    printErrors: false
+    blockWrites: true
   }
 
   FileView {
     id: legacySettingsFile
     printErrors: false
     onLoaded: {
-      root.applyConfig(MprisPlayerModel.parseConfig(text()))
-      settingsFile.setText(text())
+      // Only the validated settings: the old file can hold keys that are gone.
+      var cfg = MprisPlayerModel.parseConfig(text())
+      root.applyConfig(cfg)
+      settingsFile.setText(JSON.stringify(cfg, null, 2) + "\n")
     }
     onLoadFailed: root.applyConfig(MprisPlayerModel.defaultConfig())
   }

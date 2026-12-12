@@ -7,7 +7,9 @@ Thanks for helping with Coverchy! There are three ways, from lightest to heavies
 Open an issue at <https://github.com/ccasti10/coverchy/issues/new/choose>:
 
 - **Bug report**: paste the output of the **Informar issue** button (right-click
-  the widget) or `tools/diagnose.sh`. It has no track titles or personal data.
+  the widget) or `tools/diagnose.sh`. It has no track titles, and your home
+  folder is written as `~`; read it before you post it (README, *Reporting a
+  problem*, lists what it contains).
 - **Feature request**: an idea, an option, or a new theme. For a theme, attach a
   reference image.
 

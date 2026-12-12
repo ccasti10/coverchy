@@ -26,6 +26,17 @@ function nextTheme(theme) {
   return VALID_THEMES[(VALID_THEMES.indexOf(theme) + 1) % VALID_THEMES.length]
 }
 
+// Whether the config file holds one JSON object. Anything else (a broken or
+// half-written file) must not replace the settings in use or be overwritten.
+function isConfigText(rawText) {
+  try {
+    const parsed = JSON.parse(String(rawText))
+    return !!parsed && typeof parsed === "object" && !Array.isArray(parsed)
+  } catch (err) {
+    return false
+  }
+}
+
 function parseConfig(rawText) {
   const cfg = defaultConfig()
   let parsed
@@ -48,8 +59,9 @@ function parseConfig(rawText) {
   if (typeof parsed.showProgress === "boolean") cfg.showProgress = parsed.showProgress
   if (typeof parsed.margin === "number" && parsed.margin >= 0 && parsed.margin <= 200) cfg.margin = parsed.margin
   if (typeof parsed.monitor === "string") cfg.monitor = parsed.monitor.slice(0, 64)
-  if (typeof parsed.size === "string" && SIZE_PRESETS[parsed.size.trim().toLowerCase()] !== undefined) {
-    cfg.size = SIZE_PRESETS[parsed.size.trim().toLowerCase()]
+  const sizeName = typeof parsed.size === "string" ? parsed.size.trim().toLowerCase() : ""
+  if (Object.prototype.hasOwnProperty.call(SIZE_PRESETS, sizeName)) {
+    cfg.size = SIZE_PRESETS[sizeName]
   } else if (typeof parsed.size === "number" && isFinite(parsed.size)) {
     cfg.size = Math.max(MIN_SIZE, Math.min(MAX_SIZE, Math.round(parsed.size)))
   }
@@ -62,7 +74,8 @@ function parseConfig(rawText) {
   // that are not safe Lua go away, so the rest of the config still loads.
   if (parsed.shortcuts && typeof parsed.shortcuts === "object") {
     for (const action of SHORTCUT_ACTIONS) {
-      const combo = sanitizeKeyCombo(parsed.shortcuts[action])
+      // Only strings: String() of an object can throw ({"toString": null}).
+      const combo = typeof parsed.shortcuts[action] === "string" ? sanitizeKeyCombo(parsed.shortcuts[action]) : ""
       if (combo !== "") cfg.shortcuts[action] = combo
     }
   }
@@ -92,7 +105,6 @@ function sanitizeKeyCombo(text) {
     order.push(name)
   }
   order.sort((a, b) => HYPR_MODS[b] - HYPR_MODS[a])
-  if (order.length === 0 && !key.startsWith("XF86")) return ""
   return (order.length > 0 ? order.join(" + ") + " + " : "") + key
 }
 
@@ -168,7 +180,9 @@ function shortcutProblem(binds, action, combo) {
 // submap once (defining it twice duplicates its binds). Combos are
 // sanitized and actions come from a fixed list, so nothing here can end a
 // Lua string. `hyprctl eval` prints only "ok" for a return value, so
-// failures come back through error().
+// failures come back through error(). A rejected combo (unknown key) makes
+// hl.bind log an error and return nil, not raise (Hyprland 0.57.2), so the
+// old bind is removed only once the new one has a handle.
 function shortcutSyncScript(shortcuts) {
   const wanted = shortcuts && typeof shortcuts === "object" ? shortcuts : {}
   const entries = SHORTCUT_ACTIONS.map(a => {
@@ -191,12 +205,17 @@ function shortcutSyncScript(shortcuts) {
     '  local alive = h ~= nil and tostring(h) ~= "HL.Keybind(expired)"',
     '  local combo = wanted[action]',
     '  if not (alive and coverchy_combos[action] == combo) then',
-    '    if alive then h:remove() end',
-    '    coverchy_binds[action] = nil',
-    '    coverchy_combos[action] = nil',
+    '    local ok, handle = true, nil',
     '    if combo then',
-    '      local ok, handle = pcall(hl.bind, combo, hl.dsp.exec_cmd("omarchy-shell coverchy " .. action), { description = "Coverchy: " .. action })',
-    '      if ok then coverchy_binds[action] = handle; coverchy_combos[action] = combo else table.insert(failed, combo) end',
+    '      ok, handle = pcall(hl.bind, combo, hl.dsp.exec_cmd("omarchy-shell coverchy " .. action), { description = "Coverchy: " .. action })',
+    '      ok = ok and handle ~= nil',
+    '    end',
+    '    if ok then',
+    '      if alive then h:remove() end',
+    '      coverchy_binds[action] = handle',
+    '      coverchy_combos[action] = combo',
+    '    else',
+    '      table.insert(failed, combo)',
     '    end',
     '  end',
     'end',
@@ -312,6 +331,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     defaultConfig: defaultConfig,
     parseConfig: parseConfig,
+    isConfigText: isConfigText,
     nextTheme: nextTheme,
     hasMetadata: hasMetadata,
     selectActivePlayer: selectActivePlayer,
