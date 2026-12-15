@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import "MprisPlayerModel.js" as Model
 
 // Settings window opened with a right click on the widget, laid out like
@@ -41,7 +42,7 @@ Item {
   onRecordingActionChanged: root.recordingChanged(recordingAction !== "")
   onRecordingActiveChanged: if (!recordingActive) recordingAction = ""
   onSectionChanged: recordingAction = ""
-  readonly property color errorColor: Color.urgent
+  readonly property color errorColor: Commons.Color.urgent
 
   signal changed(string key, var value)
   signal closeRequested()
@@ -63,10 +64,10 @@ Item {
   }
 
   // The current Omarchy theme's popup colors, live.
-  readonly property color bg: Color.popups.background
-  readonly property color ink: Color.popups.text
-  readonly property color accent: Color.accent
-  readonly property color accentInk: Color.background
+  readonly property color bg: Commons.Color.popups.background
+  readonly property color ink: Commons.Color.popups.text
+  readonly property color accent: Commons.Color.accent
+  readonly property color accentInk: Commons.Color.background
   readonly property int sidebarWidth: 176
   readonly property int gap: 10
 

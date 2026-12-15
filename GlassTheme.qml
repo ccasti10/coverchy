@@ -38,7 +38,7 @@ Item {
   signal seekRequested(real seconds)
 
   readonly property bool hasArt: root.artUrl !== ""
-  // Bound by Coverchy.qml to Color.foreground; the card's own text is white
+  // Bound by Coverchy.qml to Commons.Color.foreground; the card's own text is white
   // instead, on the darkened blur, whatever the palette.
   property color inkColor: "#f5ead6"
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2
+
+- Works with Omarchy 4.5 / 4.6+ (Qt 6.12), where QtQuick's own `Color` type
+  shadows the shell's: every theme color now reads `Commons.Color` (with
+  `import qs.Commons as Commons`), so the accent, text and settings window
+  colors no longer depend on which `Color` wins. Passes the Plugin
+  Marketplace compatibility check.
+
 ## 2.0.1
 
 - *Informar issue* no longer copies log lines from other programs that

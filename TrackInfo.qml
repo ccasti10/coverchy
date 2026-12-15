@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Title, artist and seekable progress bar under the art. Shared by every
 // theme: loaded with setSource(url, { theme: root }) and reads the theme
@@ -128,7 +129,7 @@ Column {
         width: parent.width * progress.shown
         height: 4
         radius: 2
-        color: Color.accent
+        color: Commons.Color.accent
       }
 
       Rectangle {

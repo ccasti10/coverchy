@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Hover-revealed prev / play-pause / next row. Loaded by a theme with
 // setSource(url, { theme: root, hover: <its HoverHandler> }); reads the
@@ -87,9 +88,9 @@ Item {
     Rectangle {
       anchors.fill: parent
       radius: width / 2
-      color: button.filled ? Color.accent : Qt.alpha(root.ink, area.containsMouse ? 0.16 : 0)
+      color: button.filled ? Commons.Color.accent : Qt.alpha(root.ink, area.containsMouse ? 0.16 : 0)
       border.width: !button.filled && area.containsMouse ? 2 : 0
-      border.color: Color.accent
+      border.color: Commons.Color.accent
       scale: area.containsMouse ? 1.06 : 1
       Behavior on color { ColorAnimation { duration: Style.duration(120) } }
       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
@@ -100,7 +101,7 @@ Item {
       textFormat: Text.PlainText
       text: button.glyph
       font.pixelSize: button.glyphSize
-      color: button.filled ? Color.background : root.ink
+      color: button.filled ? Commons.Color.background : root.ink
     }
 
     MouseArea {

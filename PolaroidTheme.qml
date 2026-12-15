@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Polaroid theme: the art as an instant photo, slightly tilted, taped at the
@@ -39,7 +40,7 @@ Item {
 
   readonly property bool hasArt: root.artUrl !== ""
   // Text color for the shared parts; Coverchy.qml binds it to
-  // Color.foreground. The writing in the margin uses its own dark ink.
+  // Commons.Color.foreground. The writing in the margin uses its own dark ink.
   property color inkColor: "#f5ead6"
   readonly property color paperColor: "#f4f1ea"
   readonly property color penColor: "#2a2a33"
@@ -236,7 +237,7 @@ Item {
             width: parent.width * root.progress
             height: 2
             radius: 1
-            color: Color.accent
+            color: Commons.Color.accent
           }
         }
       }

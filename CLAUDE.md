@@ -55,7 +55,7 @@ Every theme is an `Item` loaded by `Coverchy.qml` through a `Loader`
   takes clicks, the transparent padding is click-through)
 - `implicitWidth` / `implicitHeight` (the window sizes itself from them)
 - `inkColor` (text color, read by `TrackInfo.qml`): a plain `property`, bound
-  by `Coverchy.qml` to `Color.foreground`. The palette is always Omarchy's (no
+  by `Coverchy.qml` to `Commons.Color.foreground`. The palette is always Omarchy's (no
   `colorMode`, no `accentColor` key). The record, sleeve and placeholder glyph keep a fixed
   `#f5ead6`: they are dark whatever the palette.
 
@@ -150,9 +150,10 @@ leaves it on save, cancel, close, lock and after 15 s. Hyprland 0.57.2 tells
   with `inotifywait` and reloads the whole plugin on any write (only `.git`
   and `__pycache__` are ignored), which closes the settings window. That is why
   the config lives in `~/.config/omarchy/coverchy.json`.
-- **`Color` warnings in an isolated `quickshell -p` harness are false
-  positives:** there `import qs.Commons` resolves bare `Color` to QtQuick's
-  `QQuickColor` (Qt 6.12). The real shell resolves Omarchy's singleton.
+- **Never write bare `Color`:** Qt 6.12 (Omarchy 4.5 / 4.6+) has its own
+  QtQuick `Color` that can shadow Omarchy's singleton, and the Plugin
+  Marketplace check rejects it. Add `import qs.Commons as Commons` next to
+  `import qs.Commons` and write `Commons.Color.*`, as the shell's own files do.
 - **`tools/diagnose.sh` reads only `journalctl -t omarchy-shell`** and writes
   `$HOME` as `~`: other programs' journal lines can mention coverchy in a
   command line full of private paths.

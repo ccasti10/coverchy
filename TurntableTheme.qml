@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Tocadiscos theme: a record spinning on the platter of a wood turntable. The
@@ -38,7 +39,7 @@ Item {
   signal seekRequested(real seconds)
 
   readonly property bool hasArt: root.artUrl !== ""
-  // Text color (TrackInfo.qml); Coverchy.qml binds it to Color.foreground.
+  // Text color (TrackInfo.qml); Coverchy.qml binds it to Commons.Color.foreground.
   property color inkColor: "#f5ead6"
 
   // The visible content (turntable + text). Coverchy.qml uses it as the
@@ -261,7 +262,7 @@ Item {
         width: Math.max(5, root.discSize * 0.035)
         height: width
         radius: width / 2
-        color: Color.accent
+        color: Commons.Color.accent
         opacity: root.playing ? 1 : 0.35
         Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
       }

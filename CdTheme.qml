@@ -38,7 +38,7 @@ Item {
   signal seekRequested(real seconds)
 
   readonly property bool hasArt: root.artUrl !== ""
-  // Text color (TrackInfo.qml); Coverchy.qml binds it to Color.foreground.
+  // Text color (TrackInfo.qml); Coverchy.qml binds it to Commons.Color.foreground.
   property color inkColor: "#f5ead6"
   readonly property color silverColor: "#c9ccd2"
   readonly property color hubColor: "#e9ebef"

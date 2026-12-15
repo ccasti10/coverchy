@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
 import qs.Commons
+import qs.Commons as Commons
 import "MprisPlayerModel.js" as MprisPlayerModel
 
 Item {
@@ -92,8 +93,8 @@ Item {
   }
 
   // Text and accent (the cassette stripe) follow the current Omarchy theme live.
-  readonly property color inkColor: Color.foreground
-  readonly property string accentColor: String(Color.accent)
+  readonly property color inkColor: Commons.Color.foreground
+  readonly property string accentColor: String(Commons.Color.accent)
 
   readonly property string sizeName: {
     var s = root.config.size
